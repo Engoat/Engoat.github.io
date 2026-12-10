@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { Ctx, Planet } from "../types";
 import type { ProjectKey } from "../../content/profile";
 import { PROJECTS } from "../../content/profile";
-import { paintCrible, paintNexus } from "./painters";
+import { paintCrible, paintEnzball, paintEurandk, paintFootpoloy, paintNexus } from "./painters";
 import { GLSL_NOISE } from "./noise.glsl";
 
 /** direction initiale du soleil dans les shaders (recalculée à chaque image pour chaque planète) */
@@ -127,11 +127,16 @@ const atmosphereMaterial = (look: Look) => new THREE.ShaderMaterial({
 interface PlanetSpec { name: string; paint: (g: CanvasRenderingContext2D, W: number, H: number) => void; look: Look; radius: number; tilt: [number, number, number] }
 
 // atmosphère de Nexus : violet de l'arbre (#6B2BD9) éclairci par la diffusion ; Crible : une poussière
-// chaude tirée de son vermillon (#E8432A), comme le ciel de Mars.
-// Lumières de nuit : sodium (l'encre colorée de Nexus et de Crible).
+// chaude tirée de son vermillon (#E8432A), comme le ciel de Mars ; Enzball : le bleu de la Premier League
+// éclairci ; FootPoloy : la brume verte d'une pelouse ; Eur and K : le bleu ciel de la boutique.
+// Lumières de nuit : sodium (l'encre colorée de Nexus et de Crible), projecteurs de stade (Enzball),
+// or des pièces (FootPoloy), fil blanc des étiquettes (Eur and K).
 const SPECS: Record<ProjectKey, PlanetSpec> = {
   nexus: { name: "NEXUS", paint: paintNexus, look: { atmo: 0x9a86e8, lights: 0xffb35c, seed: 1.7 }, radius: 62, tilt: [0.32, 2.2, 0.18] },
   crible: { name: "CRIBLE", paint: paintCrible, look: { atmo: 0xe9a07e, lights: 0xffa35a, seed: 7.3 }, radius: 50, tilt: [0.2, 0.7, -0.1] },
+  enzball: { name: "ENZBALL", paint: paintEnzball, look: { atmo: 0x7d93ff, lights: 0xdfe8ff, seed: 3.1 }, radius: 56, tilt: [0.28, 1.4, 0.12] },
+  footpoloy: { name: "FOOTPOLOY", paint: paintFootpoloy, look: { atmo: 0x8fd1a8, lights: 0xf2c14e, seed: 5.6 }, radius: 52, tilt: [0.22, 3.6, -0.06] },
+  eurandk: { name: "EUR AND K", paint: paintEurandk, look: { atmo: 0x9cc7f2, lights: 0xf4f7ff, seed: 8.9 }, radius: 48, tilt: [0.3, 5.1, 0.1] },
 };
 
 export const planetRadius = (key: ProjectKey) => SPECS[key].radius;
@@ -147,8 +152,11 @@ export const ORBIT_TILT = Math.atan2(0.22, 0.975);
 /** l'orbite d'un projet : de plus en plus large, de plus en plus lente, déphasée */
 export function orbitOf(key: ProjectKey) {
   const i = Math.max(0, PROJECTS.findIndex((p) => p.key === key));
-  // phases de départ : de part et d'autre du soleil, côté éloigné (éclairées de face)
-  return { r: 105 + 60 * i, periode: 150 + 110 * i, phase: 2.55 - 2.1 * i };
+  // phases de départ : de part et d'autre du soleil, côté éloigné (éclairées de face), réparties
+  // entre 2,55 et 0,45 rad quel que soit le nombre de projets (au-delà, une planète partirait
+  // devant le soleil, vue de nuit)
+  const n = Math.max(1, PROJECTS.length - 1);
+  return { r: 105 + 60 * i, periode: 150 + 110 * i, phase: 2.55 - 2.1 * i / n };
 }
 const orbitPoint = (r: number, phase: number, out: THREE.Vector3) =>
   out.copy(SUN_POS).addScaledVector(ORBIT_U, r * Math.cos(phase)).addScaledVector(ORBIT_W, r * Math.sin(phase));

@@ -20,14 +20,14 @@ export const SKILLS: Skill[] = [
   { key: "python", title: "Python", text: "Back-end et données : API web avec FastAPI, analyse avec pandas, pipelines de collecte et de nettoyage." },
   { key: "sql", title: "SQL", text: "PostgreSQL pour les applications, DuckDB pour l'analyse : Crible fait tourner DuckDB dans le navigateur. Jointures, agrégations, conception de schémas." },
   { key: "ml", title: "Machine learning", text: "Apprentissage supervisé avec scikit-learn : régression, classification, validation croisée, choix des métriques." },
-  { key: "web", title: "TypeScript · React", text: "Interfaces en React et TypeScript, construites avec Vite. Nexus, Crible et ce portfolio en sont des exemples." },
+  { key: "web", title: "TypeScript · React", text: "Interfaces en React et TypeScript, construites avec Vite. Nexus, Crible, FootPoloy, Eur and K et ce portfolio en sont des exemples." },
   { key: "java", title: "Java", text: "Back-end en Java 21 avec Spring Boot 3 : API REST, extraction de texte depuis des fichiers Word et PDF." },
 ];
 
 /* lignes courtes pour le ruban du dossier */
 export const SKILL_LINES = ["TypeScript · React · Vite", "Python · FastAPI · pandas", "Java · Spring Boot", "SQL · PostgreSQL", "Git"];
 
-export type ProjectKey = "nexus" | "crible";
+export type ProjectKey = "nexus" | "crible" | "enzball" | "footpoloy" | "eurandk";
 export interface Project {
   key: ProjectKey; name: string; text: string; slip: string; repo: string;
   /** bibliothèques réellement utilisées (package.json du projet) */
@@ -62,6 +62,39 @@ export const PROJECTS: Project[] = [
     color: "#e8432a",
     icon: true,
     shot: { src: "crible", alt: "Crible : tableau de bord sur titanic.csv (891 lignes) ; la règle « Age ≥ 0 et ≤ 60 » échoue sur 22 lignes, listées en dessous." },
+  },
+  {
+    key: "enzball",
+    name: "Enzball",
+    text: "Prévision du score de chaque match de Premier League, et plateforme de statistiques depuis 2020-21. Un modèle de Dixon-Coles, réglé sur les seuls matchs déjà joués, donne la probabilité de chaque score. Chaque prévision est figée et signée avant le premier coup d'envoi de la journée. Les données collectées restent privées : seul le code est public.",
+    slip: "Prévision des scores de Premier League (Dixon-Coles), figée avant chaque journée.",
+    repo: `${GITHUB}/enzball`,
+    stack: ["Python", "pandas", "Polars", "DuckDB", "FastAPI", "React", "TypeScript"],
+    color: "#0c33ff",
+    icon: false,
+    shot: { src: "enzball", alt: "Enzball : prévisions de la journée 15 de Premier League, avec pour chaque match les buts attendus, les probabilités de victoire, de nul et de défaite, et les scores les plus probables." },
+  },
+  {
+    key: "footpoloy",
+    name: "FootPoloy",
+    text: "Jeu de plateau de football pour 2 à 6 joueurs sur le même écran. On achète des clubs, on y construit des centres d'entraînement puis un stade, on vend jusqu'à 49 % d'un club en parts, on prête de l'argent aux autres joueurs. Le moteur des règles est séparé de l'interface et vérifié par 92 tests, dont 200 parties jouées par des robots.",
+    slip: "Jeu de plateau de football, 2 à 6 joueurs : clubs, stades, parts et prêts entre joueurs.",
+    repo: `${GITHUB}/footpoloy`,
+    stack: ["TypeScript", "React", "Vite", "Tailwind CSS", "Vitest"],
+    color: "#0b3d2e",
+    icon: false,
+    shot: { src: "footpoloy", alt: "FootPoloy : partie à trois joueurs, le plateau de 40 cases sur une pelouse rayée, les dés au centre et le panneau du joueur dont c'est le tour." },
+  },
+  {
+    key: "eurandk",
+    name: "Eur and K",
+    text: "Boutique en ligne de maillots de foot rétro et actuels. Le catalogue se filtre par époque, équipe, pays et taille ; chaque fiche montre le maillot devant et dos. Le serveur recalcule les prix et le stock de chaque panier. L'administration gère le catalogue, les photos et les réglages de la boutique. Le paiement en ligne n'est pas encore ouvert.",
+    slip: "Boutique de maillots de foot : catalogue, panier vérifié par le serveur, administration.",
+    repo: `${GITHUB}/eur-and-k`,
+    stack: ["TypeScript", "React", "Vite", "Tailwind CSS", "Hono", "SQLite"],
+    color: "#0a326f",
+    icon: true,
+    shot: { src: "eurandk", alt: "Eur and K : le catalogue, avec les filtres par époque, par club ou sélection, par pays et par taille, au-dessus des premiers maillots." },
   },
 ];
 

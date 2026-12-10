@@ -89,3 +89,115 @@ export function paintCrible(g: CanvasRenderingContext2D, W: number, H: number) {
   for (let r = 0; r <= rows; r++) { g.beginPath(); g.moveTo(0, y0 + r * rowH); g.lineTo(W, y0 + r * rowH); g.stroke(); }
   cols.forEach(([x]) => { g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y0 + rows * rowH); g.stroke(); });
 }
+
+/* Enzball : le bleu de la Premier League, tondu en bandes, avec des terrains tracés à la
+   craie et, entre eux, des grilles de scores : la probabilité de chaque score, du 0-0 au
+   5-5, plus claire quand le score est plus probable. La case la plus probable est cerclée. */
+const poisson = (l: number, k: number) => { let f = 1; for (let i = 2; i <= k; i++) f *= i; return Math.exp(-l) * l ** k / f; };
+
+function pitch(g: CanvasRenderingContext2D, cx: number, cy: number, w: number, h: number) {
+  g.strokeStyle = "rgba(255,255,255,.92)"; g.lineWidth = 10;
+  g.strokeRect(cx - w / 2, cy - h / 2, w, h);
+  g.beginPath(); g.moveTo(cx, cy - h / 2); g.lineTo(cx, cy + h / 2); g.stroke();
+  g.beginPath(); g.arc(cx, cy, h * 0.16, 0, Math.PI * 2); g.stroke();
+  for (const s of [-1, 1]) {
+    const x = cx + s * w / 2;
+    g.strokeRect(Math.min(x, x - s * w * 0.16), cy - h * 0.3, w * 0.16, h * 0.6);
+    g.strokeRect(Math.min(x, x - s * w * 0.06), cy - h * 0.13, w * 0.06, h * 0.26);
+    g.beginPath(); g.arc(x - s * w * 0.11, cy, 9, 0, Math.PI * 2); g.fillStyle = "#fff"; g.fill();
+  }
+  g.beginPath(); g.arc(cx, cy, 9, 0, Math.PI * 2); g.fill();
+}
+
+function scoreGrid(g: CanvasRenderingContext2D, x: number, y: number, cell: number, lh: number, la: number) {
+  let best = [0, 0, 0];
+  for (let h = 0; h < 6; h++) for (let a = 0; a < 6; a++) {
+    const p = poisson(lh, h) * poisson(la, a);
+    if (p > best[2]) best = [h, a, p];
+    g.fillStyle = `rgba(255,255,255,${Math.min(0.95, 0.06 + p * 8)})`;
+    g.fillRect(x + a * cell + 3, y + h * cell + 3, cell - 6, cell - 6);
+  }
+  g.strokeStyle = "#00ff85"; g.lineWidth = 8;
+  g.strokeRect(x + best[1] * cell - 2, y + best[0] * cell - 2, cell + 4, cell + 4);
+}
+
+export function paintEnzball(g: CanvasRenderingContext2D, W: number, H: number) {
+  g.fillStyle = "#0a2bcc"; g.fillRect(0, 0, W, H);
+  for (let x = 0; x < W; x += 256) { g.fillStyle = "rgba(255,255,255,.055)"; g.fillRect(x, 0, 128, H); }
+  const rnd = seeded(37);
+  for (let i = 0; i < 4; i++) pitch(g, W * (i + 0.5) / 4, H / 2 + (i % 2 ? -70 : 70), 860, 540);
+  // les grilles de scores, au-dessus et au-dessous des terrains
+  for (let i = 0; i < 8; i++) {
+    const lh = 0.8 + rnd() * 1.8, la = 0.6 + rnd() * 1.4;
+    scoreGrid(g, W * (i + 0.25) / 8 - 120, i % 2 ? H * 0.17 : H * 0.7, 60, lh, la);
+  }
+}
+
+/* FootPoloy : une pelouse tondue en bandes, ses lignes à la craie, et l'anneau des 40 cases
+   du plateau autour de l'équateur : chaque club porte la couleur de son championnat. */
+const FP_BOARD: (string | null)[] = [
+  null, "#8B5A2B", null, "#8B5A2B", null, null, "#7EC8E3", null, "#7EC8E3", "#7EC8E3",
+  null, "#E75480", null, "#E75480", "#E75480", null, "#F28C28", null, "#F28C28", "#F28C28",
+  null, "#D62828", null, "#D62828", "#D62828", null, "#F5C518", "#F5C518", null, "#F5C518",
+  null, "#2E8B57", "#2E8B57", null, "#2E8B57", null, null, "#1D3557", null, "#1D3557",
+];
+
+export function paintFootpoloy(g: CanvasRenderingContext2D, W: number, H: number) {
+  for (let x = 0, i = 0; x < W; x += 170, i++) { g.fillStyle = i % 2 ? "#0f4a37" : "#0b3d2e"; g.fillRect(x, 0, 170, H); }
+  g.strokeStyle = "rgba(244,241,230,.75)"; g.lineWidth = 9;
+  for (const cy of [H * 0.24, H * 0.76]) {
+    for (let i = 0; i < 3; i++) {
+      const cx = W * (i + 0.5) / 3 + (cy < H / 2 ? 0 : W / 6);
+      g.beginPath(); g.arc(cx, cy, 120, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.moveTo(cx - 560, cy); g.lineTo(cx + 560, cy); g.stroke();
+    }
+  }
+  // l'anneau du plateau
+  const n = FP_BOARD.length, w = W / n, top = H / 2 - 170, h = 340;
+  FP_BOARD.forEach((hex, i) => {
+    const x = i * w;
+    g.fillStyle = "#f4f1e6"; g.fillRect(x + 4, top, w - 8, h);
+    if (hex) { g.fillStyle = hex; g.fillRect(x + 4, top, w - 8, 96); }
+    else if (i % 10 === 0) { g.fillStyle = "#f2c14e"; g.fillRect(x + 4, top, w - 8, h); }
+    else { g.fillStyle = "#f2c14e"; g.beginPath(); g.arc(x + w / 2, top + h * 0.6, 22, 0, Math.PI * 2); g.fill(); }
+  });
+  g.strokeStyle = "#f2c14e"; g.lineWidth = 12;
+  g.beginPath(); g.moveTo(0, top - 14); g.lineTo(W, top - 14); g.moveTo(0, top + h + 14); g.lineTo(W, top + h + 14); g.stroke();
+}
+
+/* Eur and K : des tissus de maillots cousus bout à bout (rayures, cerceaux, aplats), et,
+   posées dessus, les étiquettes de taille tissées de la boutique. */
+export function paintEurandk(g: CanvasRenderingContext2D, W: number, H: number) {
+  const stripes = (a: string, b: string, step: number) => (x: number, y: number, w: number, h: number) => {
+    g.fillStyle = a; g.fillRect(x, y, w, h);
+    g.fillStyle = b; for (let sx = x; sx < x + w; sx += step * 2) g.fillRect(sx, y, step, h);
+  };
+  const hoops = (a: string, b: string, step: number) => (x: number, y: number, w: number, h: number) => {
+    g.fillStyle = a; g.fillRect(x, y, w, h);
+    g.fillStyle = b; for (let sy = y; sy < y + h; sy += step * 2) g.fillRect(x, sy, w, step);
+  };
+  const plain = (a: string) => (x: number, y: number, w: number, h: number) => { g.fillStyle = a; g.fillRect(x, y, w, h); };
+  const fabrics = [
+    plain("#0a326f"), stripes("#ffffff", "#8ec5ec", 70), plain("#1262c4"), hoops("#ffffff", "#0b7a3e", 60),
+    plain("#c1121f"), stripes("#111111", "#c8102e", 80), plain("#f4d225"), hoops("#f26a1b", "#e85e12", 50),
+  ];
+  // des pièces de tissu en quinconce sur deux rangées de part et d'autre de l'équateur
+  const rows = [[0, H * 0.18], [H * 0.18, H * 0.5], [H * 0.5, H * 0.82], [H * 0.82, H]];
+  rows.forEach(([y0, y1], r) => {
+    let x = r % 2 ? -300 : 0, k = r * 3;
+    while (x < W) { const w = 620 + ((k * 137) % 300); fabrics[k % fabrics.length](x, y0, w, y1 - y0); x += w; k++; }
+  });
+  g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 4; g.setLineDash([18, 14]);
+  for (const [, y] of rows) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  g.setLineDash([]);
+  // les étiquettes de taille
+  const rnd = seeded(53), sizes = ["XS", "S", "M", "L", "XL", "XXL"];
+  for (let i = 0; i < 26; i++) {
+    const w = 210, h = 130, x = rnd() * (W - w), y = H * 0.24 + rnd() * H * 0.52;
+    g.fillStyle = "#0a326f"; g.beginPath(); g.roundRect(x, y, w, h, 12); g.fill();
+    g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 4; g.setLineDash([14, 10]);
+    g.beginPath(); g.roundRect(x + 12, y + 12, w - 24, h - 24, 6); g.stroke(); g.setLineDash([]);
+    g.fillStyle = "#fff"; g.font = '700 78px "Barlow Condensed"'; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(sizes[i % sizes.length], x + w / 2, y + h / 2 + 4);
+  }
+}

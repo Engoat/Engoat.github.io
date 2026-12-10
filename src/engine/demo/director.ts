@@ -3,6 +3,9 @@ import { PROJECTS, type ProjectKey } from "../../content/profile";
 import { createHud } from "./hud";
 import { createNexusDemo } from "./nexus";
 import { createCribleDemo } from "./crible";
+import { createEnzballDemo } from "./enzball";
+import { createFootpoloyDemo } from "./footpoloy";
+import { createEurandkDemo } from "./eurandk";
 
 /** ce qu'une démo de projet doit fournir au metteur en scène */
 export interface DemoScript {
@@ -34,6 +37,9 @@ export function createDirector(ctx: Ctx, hooks: DirectorHooks) {
   const scripts: Record<ProjectKey, DemoScript> = {
     nexus: createNexusDemo(ctx, hud),
     crible: createCribleDemo(ctx, hud),
+    enzball: createEnzballDemo(ctx, hud),
+    footpoloy: createFootpoloyDemo(ctx, hud),
+    eurandk: createEurandkDemo(ctx, hud),
   };
   const s = { target: "nexus" as ProjectKey, active: false, finished: false, token: 0 };
   const name = (k: ProjectKey) => ctx.planet(k).name;

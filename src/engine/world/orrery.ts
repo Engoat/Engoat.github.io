@@ -17,8 +17,10 @@ import { ORBIT_TILT, SPIN, planetName, planetRadius, skyMap } from "./space";
 export const BAY = { x: 0, y: 0.045, z: 0.03, r: 0.098 };
 /** hauteur du plan des planètes au-dessus de la planche, et profondeur d'où elles montent */
 const HAUT = 0.15, PROFOND = 0.26;
-/** réduction : rayon d'orbite de la maquette (m) pour un rayon d'orbite du ciel */
-const ECHELLE = 0.00085;
+/** réduction : rayon d'orbite de la maquette (m) pour un rayon d'orbite du ciel. Avec beaucoup de
+    projets, la maquette se resserre : l'orbite la plus large ne dépasse pas 0,19 m (l'emprise
+    qu'elle avait avec trois planètes). */
+const ECHELLE = Math.min(0.00085, 0.19 / (105 + 60 * Math.max(0, PROJECTS.length - 1)));
 
 export interface Mini { key: ProjectKey; group: THREE.Group; hit: THREE.Mesh; sphere: THREE.Mesh; label: THREE.Mesh; arm: THREE.Mesh }
 
