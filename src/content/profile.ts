@@ -94,7 +94,7 @@ export const PROJECTS: Project[] = [
     stack: ["TypeScript", "React", "Vite", "Tailwind CSS", "Hono", "SQLite"],
     color: "#0a326f",
     icon: true,
-    shot: { src: "eurandk", alt: "Eur and K : le catalogue, avec les filtres par époque, par club ou sélection, par pays et par taille, au-dessus des premiers maillots." },
+    shot: { src: "eurandk", alt: "Eur and K : l’accueil, les maillots suspendus à une tringle au-dessus du nom de la boutique en très grandes lettres." },
   },
 ];
 
