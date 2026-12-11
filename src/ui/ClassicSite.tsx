@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { EMAIL, GITHUB, PERSON, PROJECTS, SKILLS, bare } from "../content/profile";
+import { EMAIL, GITHUB, LINKEDIN, PERSON, PROJECTS, SKILLS, bare } from "../content/profile";
 import { BACK, FRONT, SATELLITE, svgPath } from "./logo";
 
 /* Le portfolio classique : ce qui sort du cockpit au bouton ÉJECTION (ou de l'écran de
@@ -93,6 +93,7 @@ export function ClassicSite({ open, onClose, closeLabel }: Props) {
           <p className="site__actions">
             <a className="site__btn site__btn--white" href="#projets" onClick={go("projets")}>Voir les projets</a>
             <a className="site__btn site__btn--line" href={GITHUB}>GitHub</a>
+            <a className="site__btn site__btn--line" href={LINKEDIN}>LinkedIn</a>
           </p>
         </div>
         <Orbit className="site__hero-logo" />
@@ -140,6 +141,7 @@ export function ClassicSite({ open, onClose, closeLabel }: Props) {
         <h2 id="site-contact" className="site__kicker site__kicker--light">Contact</h2>
         <a className="site__mail" href={`mailto:${EMAIL}`}>{EMAIL}</a>
         <p><a href={GITHUB}>{bare(GITHUB)}</a></p>
+        <p><a href={LINKEDIN}>LinkedIn</a></p>
         {onClose && <button type="button" className="site__btn site__btn--white" onClick={onClose}>{closeLabel}</button>}
       </section>
     </div>

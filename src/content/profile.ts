@@ -3,6 +3,7 @@
    Rien n'est dupliqué. */
 
 export const GITHUB = "https://github.com/Engoat";
+export const LINKEDIN = "https://www.linkedin.com/in/enzo-lowe-3418a93a5";
 export const EMAIL = "enzoprog25@gmail.com";
 
 export const PERSON = {
@@ -88,7 +89,7 @@ export const PROJECTS: Project[] = [
   {
     key: "eurandk",
     name: "Eur and K",
-    text: "Boutique en ligne de maillots de foot rétro et actuels. Le catalogue se filtre par époque, équipe, pays et taille ; chaque fiche montre le maillot devant et dos. Le serveur recalcule les prix et le stock de chaque panier. L'administration gère le catalogue, les photos et les réglages de la boutique. Le paiement en ligne n'est pas encore ouvert.",
+    text: "Boutique en ligne de maillots de foot rétro et actuels. Le catalogue se filtre par époque, équipe, pays et taille ; chaque fiche montre le maillot devant et dos. Le serveur recalcule les prix et le stock de chaque panier. L'administration gère le catalogue, les photos et les réglages de la boutique. Paiement indisponible.",
     slip: "Boutique de maillots de foot : catalogue, panier vérifié par le serveur, administration.",
     repo: `${GITHUB}/eur-and-k`,
     stack: ["TypeScript", "React", "Vite", "Tailwind CSS", "Hono", "SQLite"],

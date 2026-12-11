@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { CaptionItem, Ctx } from "../types";
 import { mat } from "../util/textures";
 import { SLOT } from "../world/console";
-import { EMAIL, GITHUB, PERSON, PROJECTS, bare } from "../../content/profile";
+import { EMAIL, GITHUB, LINKEDIN, PERSON, PROJECTS, bare } from "../../content/profile";
 
 /* Le ruban de l'imprimante de bord. Conventions des lignes :
    "# " titre, "! " gras, "## " rubrique, "> " renvoi, "--" filet, "" blanc. */
@@ -18,6 +18,7 @@ const SLIPS: Record<string, string[]> = {
     "> des projets.",
     "--",
     `> GitHub : ${bare(GITHUB)}`,
+    "> LinkedIn : enzo-lowe",
     "> Contact : bouton CONTACT",
   ],
   contact: [
@@ -25,7 +26,8 @@ const SLIPS: Record<string, string[]> = {
     "! " + PERSON.name.toUpperCase(),
     "Un message, une question :", "",
     "! " + EMAIL,
-    "! " + bare(GITHUB), "--",
+    "! " + bare(GITHUB),
+    "! LinkedIn : enzo-lowe", "--",
     "> Adresse et lien en bas",
     "> de l'écran.",
   ],
@@ -150,6 +152,7 @@ export function createSlip(ctx: Ctx) {
         { kind: "text", text: EMAIL }, copy,
         { kind: "link", label: "Écrire", href: `mailto:${EMAIL}` },
         { kind: "link", label: "GitHub", href: GITHUB },
+        { kind: "link", label: "LinkedIn", href: LINKEDIN },
       ];
     }
     if (kind === "dossier") {
@@ -157,6 +160,7 @@ export function createSlip(ctx: Ctx) {
         { kind: "text", text: "Le code :" },
         ...PROJECTS.map((p): CaptionItem => ({ kind: "link", label: p.name, href: p.repo })),
         { kind: "link", label: "GitHub", href: GITHUB },
+        { kind: "link", label: "LinkedIn", href: LINKEDIN },
         { kind: "text", text: "· clique sur le ruban pour l'arracher." },
       ];
     }
