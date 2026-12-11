@@ -14,16 +14,18 @@ import { KM, NEAR, type Flight } from "./flight";
    tourner le vaisseau ; relâché, le regard revient doucement vers l'avant.
    Le clavier ne pilote que si rien de la page n'a le focus (un champ, un bouton du site). */
 
+/* peu de touches : A accélère, R recule, les flèches tournent. Les lettres sont lues par leur
+   caractère (e.key), pas par leur place : A est A en AZERTY comme en QWERTY. */
 const KEYS: Record<string, [keyof Flight["state"]["input"], number]> = {
-  KeyW: ["thrust", 1], ArrowUp: ["thrust", 1], KeyS: ["thrust", -1], ArrowDown: ["thrust", -1],
-  KeyA: ["yaw", 1], ArrowLeft: ["yaw", 1], KeyD: ["yaw", -1], ArrowRight: ["yaw", -1],
-  KeyR: ["pitch", 1], KeyF: ["pitch", -1],
+  a: ["thrust", 1], r: ["thrust", -1],
+  ArrowLeft: ["yaw", 1], ArrowRight: ["yaw", -1], ArrowUp: ["pitch", 1], ArrowDown: ["pitch", -1],
 };
+const keyId = (e: KeyboardEvent) => (e.key.length === 1 ? e.key.toLowerCase() : e.key);
 
 const fr = (n: number) => Math.round(n).toLocaleString("fr-FR").replace(/[  ]/g, " ");
 const distanceText = (units: number) => `${fr(Math.round((units * KM) / 100) * 100)} km`;
 
-export function createPilot(ctx: Ctx, flight: Flight, canvas: HTMLCanvasElement, hooks: { dock(key: ProjectKey): void }) {
+export function createPilot(ctx: Ctx, flight: Flight, canvas: HTMLCanvasElement, hooks: { dock(key: ProjectKey): void; engage(): void }) {
   const touch = matchMedia("(pointer: coarse)").matches;
   const root = document.createElement("div");
   root.className = "fhud";
@@ -35,17 +37,13 @@ export function createPilot(ctx: Ctx, flight: Flight, canvas: HTMLCanvasElement,
     <div class="fhud__help">
       <p class="fhud__title">Pilotage</p>
       <dl>
-        <dt>Z/W ↑</dt><dd>pousser</dd>
-        <dt>S ↓</dt><dd>freiner</dd>
-        <dt>Q/A ← D →</dt><dd>virer</dd>
-        <dt>R F</dt><dd>nez haut, bas</dd>
-        <dt>Maj</dt><dd>turbo</dd>
-        <dt>T</dt><dd>nez vers la cible</dd>
-        <dt>Entrée</dt><dd>orbite, à portée</dd>
-        <dt>Glisser</dt><dd>regarder autour</dd>
-        <dt>Clic planète</dt><dd>la viser</dd>
+        <dt><kbd>A</kbd></dt><dd>accélérer</dd>
+        <dt><kbd>R</kbd></dt><dd>freiner, reculer</dd>
+        <dt><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></dt><dd>tourner</dd>
+        <dt>Clic</dt><dd>viser une planète</dd>
+        <dt><kbd>Entrée</kbd></dt><dd>y aller, s'y poser</dd>
       </dl>
-      <p class="fhud__hint">H : aide. Sans piloter : ÉJECTION, au centre.</p>
+      <p class="fhud__hint">Tenir A : turbo. Glisser : regarder.<br>H : cacher l'aide.<br>Sans piloter : ÉJECTION, au centre.</p>
     </div>
     <div class="fhud__arrow"><span></span><b></b></div>`;
   const marks = new Map<ProjectKey, HTMLDivElement>();
@@ -66,12 +64,12 @@ export function createPilot(ctx: Ctx, flight: Flight, canvas: HTMLCanvasElement,
       <button data-k="pitch" data-v="1" aria-label="Lever le nez">⤒</button>
       <button data-k="thrust" data-v="-1" aria-label="Freiner">▼</button>
       <button data-k="pitch" data-v="-1" aria-label="Baisser le nez">⤓</button>
-      <button data-k="align" data-v="1" class="fhud__wide" aria-label="Aligner sur la cible">Aligner</button>`;
+      <button data-k="auto" data-v="1" class="fhud__wide" aria-label="Pilote automatique vers la cible">Y aller</button>`;
     pad.querySelectorAll("button").forEach((b) => {
       const k = b.dataset.k as keyof Flight["state"]["input"], val = Number(b.dataset.v);
       const set = (on: boolean) => (e: Event) => {
         e.preventDefault();
-        if (k === "align") flight.state.input.align = on;
+        if ((k as string) === "auto") { if (on) hooks.engage(); }
         else (flight.state.input[k] as number) = on ? val : 0;
       };
       b.addEventListener("pointerdown", set(true));
@@ -99,21 +97,26 @@ export function createPilot(ctx: Ctx, flight: Flight, canvas: HTMLCanvasElement,
       const m = KEYS[code];
       if (m) (inp[m[0]] as number) = m[1];
     }
-    inp.turbo = held.has("ShiftLeft") || held.has("ShiftRight");
-    inp.align = held.has("KeyT");
   }
   const onKeyDown = (e: KeyboardEvent) => {
     if (focused() || e.ctrlKey || e.metaKey || e.altKey) return;
     if (flight.state.state !== "home") return;     // en orbite, les flèches et Entrée font avancer la visite
-    if (e.code === "KeyH") { help = !help; return; }
-    if (e.code === "Enter" && flight.state.near) { e.preventDefault(); hooks.dock(flight.state.near); return; }
-    if (KEYS[e.code] || e.code.startsWith("Shift") || e.code === "KeyT") {
+    const id = keyId(e);
+    if (id === "h") { help = !help; return; }
+    if (e.key === "Enter") {
       e.preventDefault();
-      held.add(e.code);
+      // une planète visée : le pilote automatique ; sinon, la plus proche à portée
+      if (flight.state.target) hooks.engage();
+      else if (flight.state.near) hooks.dock(flight.state.near);
+      return;
+    }
+    if (KEYS[id]) {
+      e.preventDefault();
+      held.add(id);
       syncKeys();
     }
   };
-  const onKeyUp = (e: KeyboardEvent) => { held.delete(e.code); syncKeys(); };
+  const onKeyUp = (e: KeyboardEvent) => { held.delete(keyId(e)); syncKeys(); };
   const onBlur = () => { held.clear(); syncKeys(); };
   addEventListener("keydown", onKeyDown);
   addEventListener("keyup", onKeyUp);
@@ -154,10 +157,14 @@ export function createPilot(ctx: Ctx, flight: Flight, canvas: HTMLCanvasElement,
     if (s.input.thrust !== 0) flown += dt;
     helpEl.classList.toggle("fhud--hidden", !help || flown > 6);
 
-    speedEl.textContent = `Vitesse ${fr(s.speed * KM)} km/s${s.input.turbo && s.input.thrust > 0 ? " · turbo" : ""}`;
-    courseEl.textContent = s.target ? `Cap ${ctx.planet(s.target).name} · ${distanceText(flight.distanceTo(s.target))}` : "Aucun cap : cliquez sur une planète pour la viser";
-    promptEl.textContent = s.near ? `${ctx.planet(s.near).name} à portée : Entrée ou clic pour se mettre en orbite` : "";
-    promptEl.classList.toggle("fhud--hidden", !s.near);
+    speedEl.textContent = `Vitesse ${fr(s.speed * KM)} km/s${s.input.turbo && s.thrust > 0.6 ? " · turbo" : ""}`;
+    courseEl.textContent = s.target
+      ? `${s.auto ? "Pilote auto" : "Cap"} ${ctx.planet(s.target).name} · ${distanceText(flight.distanceTo(s.target))}`
+      : "Cliquez sur une planète pour la viser";
+    const ask = s.near && s.near !== s.target ? `${ctx.planet(s.near).name} à portée : Entrée pour se mettre en orbite`
+      : s.target && !s.auto ? `Entrée : pilote automatique jusqu'à ${ctx.planet(s.target).name}` : "";
+    promptEl.textContent = ask;
+    promptEl.classList.toggle("fhud--hidden", !ask);
     alarmEl.classList.toggle("fhud--hidden", s.alarm <= 0);
 
     const W = innerWidth, H = innerHeight;

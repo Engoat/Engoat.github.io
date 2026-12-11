@@ -49,12 +49,13 @@ export function createCommands(ctx: Ctx, slip: Slip, flight: Flight, orrery: Orr
     if (!b.kind) b.on = orrery.state.open;
   }
 
-  /** viser un projet : sa miniature sur la maquette, ou un clic sur la planète. On n'y va pas tout
-      seul : il faut piloter jusqu'à elle ; à portée, viser vaut se mettre en orbite */
+  /** viser un projet : sa miniature sur la maquette, ou un clic sur la planète. Un second clic sur la
+      planète déjà visée lance le pilote automatique ; à portée, viser vaut se mettre en orbite */
   async function target(key: ProjectKey) {
     if (flight.state.state !== "home") return;
     if (orrery.state.open) await pressButton(ctx, "mini_" + key);
     if (flight.state.near === key) { await dock(key); return; }
+    if (flight.state.target === key) { flight.engage(key); return; }
     flight.setTarget(key);
   }
 
@@ -66,7 +67,8 @@ export function createCommands(ctx: Ctx, slip: Slip, flight: Flight, orrery: Orr
       await flight.undock();
       return;
     }
-    if (flight.state.state !== "home" || flight.state.near !== key) { flight.setTarget(key); return; }
+    if (flight.state.state !== "home") return;
+    if (flight.state.near !== key) { flight.engage(key); return; }
     const b = ctx.buttons["planetes"];
     if (!b.kind) b.on = false;
     void orrery.close();

@@ -208,47 +208,78 @@ export function buildPanel(ctx: Ctx) {
     hitbox(g, "lights", 0.05, 0.06, 0.05, "toggle", lever).cap.position.set(0, 0.006, 0.02);
   }
   {
-    /* ÉJECTION : au centre de la planche, deux fois plus grand que les autres commandes, interrupteur
-       rouge sous capot sur fond rayé, cerné de lampes rouges qui courent : c'est la sortie vers le
-       portfolio classique, pour qui ne veut pas piloter */
+    /* ÉJECTION : au centre de la planche, la sortie vers le portfolio classique pour qui ne veut pas
+       piloter. Un interrupteur d'aviation sous capot : platine vissée, liseré jaune et noir, capot
+       rouge translucide sur charnière chromée, levier chromé à pommeau rouge. En vol, un halo rouge
+       respire autour (pas de clignotement). */
     const g = new THREE.Group();
     g.position.set(0, -0.15, 0.03);
-    g.scale.setScalar(2.1);
+    g.scale.setScalar(1.75);
     panel.add(g);
-    {
-      const hw = 0.036, hh = 0.042, n = 22, per = 2 * (2 * hw + 2 * hh);
-      for (let i = 0; i < n; i++) {
-        let d = (i / n) * per, x = 0, y = 0;
-        if (d < 2 * hw) { x = -hw + d; y = hh; }
-        else if ((d -= 2 * hw) < 2 * hh) { x = hw; y = hh - d; }
-        else if ((d -= 2 * hh) < 2 * hw) { x = hw - d; y = -hh; }
-        else { d -= 2 * hw; x = -hw; y = -hh + d; }
-        const m = mat(0x2a0503, 0.4, 0, { emissive: 0xff3b2f, emissiveIntensity: 0 });
-        const led = new THREE.Mesh(new THREE.CircleGeometry(0.0024, 14), m);
-        led.position.set(x, y + 0.004, 0.0014);
-        g.add(led);
-        ctx.attractLeds.push(m);
-      }
+    // le halo : de la lumière rouge sur la peinture de la planche
+    const haloMat = new THREE.MeshBasicMaterial({
+      map: tex.canvas(256, 256, (c, W, H) => {
+        const r = c.createRadialGradient(W / 2, H / 2, W * 0.18, W / 2, H / 2, W / 2);
+        r.addColorStop(0, "rgba(255,70,50,1)"); r.addColorStop(0.45, "rgba(255,50,35,.35)"); r.addColorStop(1, "rgba(255,40,30,0)");
+        c.fillStyle = r; c.fillRect(0, 0, W, H);
+      }),
+      transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    ctx.ejectHalo = haloMat;
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.15), haloMat);
+    halo.position.set(0, 0.002, 0.0006);
+    g.add(halo);
+    // la platine, ses quatre vis, puis le liseré rayé et le fond noir
+    const base = shadowy(new THREE.Mesh(new RoundedBoxGeometry(0.056, 0.074, 0.005, 3, 0.006), mat(0x8a9095, 0.5, 0.15)));
+    base.position.set(0, 0.004, 0.003);
+    g.add(base);
+    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      const vis = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0022, 0.0012, 16), M.chrome);
+      vis.rotation.x = Math.PI / 2;
+      vis.position.set(sx * 0.0228, 0.004 + sy * 0.0315, 0.0061);
+      g.add(vis);
     }
-    const bg = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.06), mat(0xffffff, 0.6, 0, { map: tex.canvas(256, 256, stripes) }));
-    bg.position.set(0, 0.004, 0.0008); g.add(bg);
-    const lever = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.0036, 0.005, 0.03, 14), M.red));
-    lever.geometry.translate(0, 0.015, 0);
+    const frame = new THREE.Mesh(new THREE.PlaneGeometry(0.044, 0.064), mat(0xffffff, 0.55, 0, { map: tex.canvas(256, 256, stripes) }));
+    frame.position.set(0, 0.005, 0.0058);
+    g.add(frame);
+    const well = new THREE.Mesh(new THREE.PlaneGeometry(0.036, 0.056), M.black);
+    well.position.set(0, 0.005, 0.006);
+    g.add(well);
+    // le levier : bague, tige chromée, pommeau rouge
+    const boss = new THREE.Mesh(new THREE.CylinderGeometry(0.0062, 0.0068, 0.004, 24), M.chrome);
+    boss.rotation.x = Math.PI / 2;
+    boss.position.set(0, 0.002, 0.0084);
+    g.add(boss);
+    const lever = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.0018, 0.0026, 0.022, 14), M.chrome));
+    lever.geometry.translate(0, 0.011, 0);
+    lever.position.set(0, 0.002, 0.009);
     lever.rotation.x = 0.5;
+    lever.userData.moving = true;      // il bascule : il ne passe pas dans le calcul d'usure
+    const knob = shadowy(new THREE.Mesh(new THREE.SphereGeometry(0.0042, 20, 14), M.red));
+    knob.position.y = 0.0225;
+    lever.add(knob);
     g.add(lever);
+    // le capot, sur une charnière en haut
     const hinge = new THREE.Group();
-    hinge.position.set(0, 0.03, 0.004);
+    hinge.position.set(0, 0.031, 0.009);
     g.add(hinge);
-    const coverMat = new THREE.MeshPhysicalMaterial({ color: 0xc0281f, roughness: 0.25, transparent: true, opacity: 0.8, emissive: 0xff2a1a, emissiveIntensity: 0 });
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.0026, 0.0026, 0.036, 16), M.chrome);
+    barrel.rotation.z = Math.PI / 2;
+    barrel.userData.moving = true;
+    hinge.add(barrel);
+    const coverMat = new THREE.MeshPhysicalMaterial({
+      color: 0xc81e14, roughness: 0.08, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04,
+      transparent: true, opacity: 0.62, emissive: 0xff2a1a, emissiveIntensity: 0,
+    });
     ctx.ejectGlow = coverMat;
-    const cover = shadowy(new THREE.Mesh(new RoundedBoxGeometry(0.036, 0.054, 0.02, 2, 0.005), coverMat));
-    cover.position.set(0, -0.027, 0.012);
+    const cover = shadowy(new THREE.Mesh(new RoundedBoxGeometry(0.03, 0.05, 0.022, 4, 0.009), coverMat));
+    cover.position.set(0, -0.026, 0.009);
     hinge.add(cover);
-    const pl = tex.placard("ÉJECTION", 0.07, 0.017, { color: "#ff8a7a" });
-    pl.position.set(0, -0.04, 0.001);
+    const pl = tex.placard("ÉJECTION", 0.05, 0.013, { color: "#ff9a8a" });
+    pl.position.set(0, -0.043, 0.0004);
     g.add(pl);
     glowLabel(pl);
-    hitbox(g, "eject", 0.05, 0.065, 0.05, "guard", lever, hinge).cap.position.set(0, 0.004, 0.02);
+    hitbox(g, "eject", 0.06, 0.08, 0.05, "guard", lever, hinge).cap.position.set(0, 0.002, 0.02);
   }
 }
 
@@ -266,8 +297,10 @@ export function updatePanel(ctx: Ctx, t: number, dt: number) {
     let glow = b.on || power.lamp === b.key ? 2.4 : night.k * 0.32 * power.k;
     b.capMat.emissiveIntensity += (glow - b.capMat.emissiveIntensity) * Math.min(1, dt * 8);
   }
-  // l'éjection clignote tant qu'on vole : le capot rouge s'allume par pulsations, les lampes courent autour
-  if (ctx.ejectGlow) ctx.ejectGlow.emissiveIntensity = power.k * (ctx.attract ? (ctx.reduced ? 0.8 : 0.25 + 1.1 * Math.max(0, Math.sin(t * 4.2)) ** 2) : 0.1);
+  // en vol, l'éjection respire doucement : capot qui s'éclaire, halo rouge sur la planche
+  const breath = ctx.reduced ? 0.6 : 0.5 + 0.5 * Math.sin(t * 1.8);
+  if (ctx.ejectGlow) ctx.ejectGlow.emissiveIntensity = power.k * (ctx.attract ? 0.12 + 0.38 * breath : 0.06);
+  if (ctx.ejectHalo) ctx.ejectHalo.opacity = power.k * (ctx.attract ? 0.12 + 0.28 * breath : 0);
   ctx.attractLeds.forEach((m, i) => {
     m.emissiveIntensity = power.k * (ctx.attract ? (ctx.reduced ? 1.6 : 0.2 + 3.2 * Math.max(0, Math.sin(t * 5 - i * 0.55)) ** 3) : 0.12);
   });

@@ -114,7 +114,7 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
     leaving: () => director.stop(),
   });
   commands = createCommands(ctx, slip, flight, orrery);
-  const pilot = createPilot(ctx, flight, canvas, { dock: (key) => commands.act("engage_" + key) });
+  const pilot = createPilot(ctx, flight, canvas, { dock: (key) => commands.act("engage_" + key), engage: () => flight.engage() });
   const head = createHead(ctx);
 
   /* --- clics : commandes du cockpit, ruban, ou planète vue par le hublot --- */

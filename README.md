@@ -9,6 +9,11 @@ orbite et grandit, et une visite présente l'application. Les planètes se voien
 la carte détaillée n'est fabriquée qu'au moment de partir. Le dossier et le contact
 sortent de l'imprimante de bord. Le bouton ÉJECTION ouvre un portfolio classique, sans la 3D (accessible aussi par l'adresse `#classique`).
 
+Pilotage : **A** accélère (tenu plus de deux secondes : turbo), **R** freine puis recule, les **flèches**
+tournent. Un clic sur une planète la vise ; **Entrée** (ou un second clic) lance le pilote automatique,
+qui y va, ralentit et se met en orbite. A, R ou une flèche rendent la main. Sur écran tactile, des
+boutons reprennent ces commandes.
+
 En ligne : https://engoat.github.io/
 
 ## Lancer

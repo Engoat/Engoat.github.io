@@ -8,12 +8,15 @@ import { CABIN_SUN, SUN_AIM } from "../world/lights";
 /* Le vol. Le vaisseau a une vraie position et une vraie orientation dans le système ; c'est
    l'extérieur qu'on déplace à l'inverse (la cabine reste à l'origine de la scène). On n'arrive
    sur une planète qu'en pilotant jusqu'à elle :
-   - Z/W ou ↑ pousse, S ou ↓ freine puis recule, Q/A ou ← et D ou → virent, R et F lèvent et
-     baissent le nez, Maj donne le turbo, T aligne le nez sur la planète visée ;
-   - près d'une planète, Entrée (ou un clic sur elle) lance la mise en orbite ; trop près, elle se
-     fait d'elle-même : on ne traverse jamais une planète, et le soleil repousse le vaisseau ;
-   - la mise en orbite est la seule partie automatique : un virage et une approche finale qui
-     posent la planète au centre du hublot, puis la visite commence.
+   - A accélère, R freine puis recule, les flèches tournent (← → à gauche et à droite, ↑ ↓ lèvent
+     et baissent le nez) ; tenir A plus de deux secondes passe en turbo ;
+   - un clic sur une planète la vise ; Entrée (ou un second clic) lance le pilote automatique, qui
+     tourne le vaisseau vers elle, y va, ralentit et se met en orbite ; toucher A, R ou une flèche
+     rend la main ;
+   - à portée de la planète visée, la mise en orbite se fait d'elle-même ; près d'une autre,
+     Entrée la lance ; on ne traverse jamais une planète, et le soleil repousse le vaisseau ;
+   - la mise en orbite part de la vitesse qu'on avait (pas d'arrêt net), vire en douceur et pose
+     la planète au centre du hublot, puis la visite commence.
    Sans clavier (écran tactile), des commandes s'affichent à l'écran (voir flightHud.ts). */
 
 /** l'axe du hublot dans la cabine (le centre de la vue en orbite) */
@@ -24,7 +27,9 @@ const YAW = 0.75, PITCH = 0.55;
 /** en rayons de la planète : invitation à se mettre en orbite, orbite automatique, contact */
 export const NEAR = 6, AUTO = 2.7, CONTACT = 1.3;
 const SUN_GUARD = 36 * 2.6;
-const DOCK = 3.4, UNDOCK = 2.8;
+const UNDOCK = 2.8;
+/** tenir la poussée plus longtemps que ça passe en turbo (secondes) */
+const TURBO_AFTER = 2;
 /** 1 unité de la scène = 100 km, pour les distances et la vitesse affichées */
 export const KM = 100;
 
@@ -54,6 +59,10 @@ export function createFlight(ctx: Ctx, hooks: FlightHooks) {
     alarm: 0,
     /** commandes en cours, 0 ou ±1 : clavier ou boutons tactiles */
     input: { thrust: 0, yaw: 0, pitch: 0, turbo: false, align: false },
+    /** pilote automatique en route vers la planète visée */
+    auto: false,
+    /** depuis combien de temps on pousse sans lâcher (le turbo vient tout seul) */
+    held: 0,
   };
   const pos = new THREE.Vector3(), vel = new THREE.Vector3(), quat = new THREE.Quaternion();
   let yawRate = 0, pitchRate = 0;
@@ -77,8 +86,18 @@ export function createFlight(ctx: Ctx, hooks: FlightHooks) {
 
   function setTarget(key: ProjectKey | null) {
     state.target = key;
+    if (key !== state.target || !key) state.auto = false;
     if (key && state.state === "home")
-      ctx.ui.setCaption([{ kind: "text", text: `Cap sur ${ctx.planet(key).name} : pilotez jusqu'à elle. T aligne le nez sur elle.` }]);
+      ctx.ui.setCaption([{ kind: "text", text: `Cap sur ${ctx.planet(key).name}. Entrée : pilote automatique jusqu'à elle. Ou pilotez avec A et les flèches.` }]);
+  }
+
+  /** le pilote automatique emmène le vaisseau jusqu'à la planète visée, puis la mise en orbite suit */
+  function engage(key?: ProjectKey) {
+    if (state.state !== "home") return;
+    if (key) state.target = key;
+    if (!state.target) return;
+    state.auto = true;
+    ctx.ui.setCaption([{ kind: "text", text: `Pilote automatique vers ${ctx.planet(state.target).name}. A, R ou une flèche : reprendre la main.` }]);
   }
 
   async function dock(key: ProjectKey) {
@@ -86,7 +105,7 @@ export function createFlight(ctx: Ctx, hooks: FlightHooks) {
     state.state = "going";
     state.docked = key;
     state.target = key;
-    vel.set(0, 0, 0);
+    state.auto = false;
     const p = ctx.planet(key);
     ctx.detailPlanet(key);
     ctx.freezePlanet(key);
@@ -97,13 +116,26 @@ export function createFlight(ctx: Ctx, hooks: FlightHooks) {
     const A = p.approach, dir = localDir(key, new THREE.Vector3());
     const Qv = Q0.clone().multiply(new THREE.Quaternion().setFromUnitVectors(A.clone().normalize(), dir));
     const Pv = p.home.clone().sub(A.clone().applyQuaternion(Qv));
-    await ctx.anim.tween(DOCK, (k) => {
-      const turn = THREE.MathUtils.smoothstep(k, 0, 0.45), move = ease(THREE.MathUtils.clamp((k - 0.15) / 0.85, 0, 1));
-      quat.slerpQuaternions(Q0, Qv, turn);
-      pos.lerpVectors(P0, Pv, move);
-      state.k = move;
-      state.thrust = Math.sin(Math.PI * move) * 0.8;
+    /* trajectoire d'Hermite : elle part avec la vitesse qu'on avait et arrive à l'arrêt ; l'élan
+       est borné pour ne jamais passer derrière la planète. La durée suit la distance. */
+    const chord = P0.distanceTo(Pv);
+    const dur = THREE.MathUtils.clamp(2.4 + chord / 160, 2.8, 5);
+    const T0 = vel.clone().multiplyScalar(dur);
+    if (T0.length() > chord * 0.9) T0.setLength(chord * 0.9);
+    vel.set(0, 0, 0);
+    const a = new THREE.Vector3(), b = new THREE.Vector3();
+    await ctx.anim.tween(dur, (k) => {
+      const k2 = k * k, k3 = k2 * k;
+      // h00 P0 + h10 T0 + h01 Pv (h11 T1 nul : on arrive sans vitesse)
+      a.copy(P0).multiplyScalar(2 * k3 - 3 * k2 + 1);
+      b.copy(T0).multiplyScalar(k3 - 2 * k2 + k);
+      pos.copy(a).add(b).addScaledVector(Pv, -2 * k3 + 3 * k2);
+      quat.slerpQuaternions(Q0, Qv, ease(THREE.MathUtils.smoothstep(k, 0, 0.7)));
+      state.k = ease(k);
+      state.speed = 0;
+      state.thrust = Math.sin(Math.PI * k) * 0.6;
     });
+    pos.copy(Pv); quat.copy(Qv);
     state.thrust = 0;
     state.state = "there";
     hooks.arrived(key);
@@ -129,33 +161,50 @@ export function createFlight(ctx: Ctx, hooks: FlightHooks) {
     state.docked = null;
     ctx.releasePlanet(key);
     ctx.lightPlanet(key);
-    ctx.ui.setCaption([{ kind: "text", text: "Vous pilotez. Visez une autre planète, ou appuyez sur ÉJECTION pour le portfolio classique." }]);
+    ctx.ui.setCaption([{ kind: "text", text: "Vous pilotez. Cliquez sur une autre planète pour la viser, ou ÉJECTION pour le portfolio classique." }]);
   }
 
   /** vol libre : commandes, inertie amortie, contact avec les planètes et le soleil */
   function fly(dt: number) {
     const inp = state.input;
-    let yawIn = inp.yaw, pitchIn = inp.pitch;
-    if (inp.align && state.target) {
-      // le pilote automatique d'alignement : il tourne le nez vers la planète visée, sans pousser
+    // une commande à la main reprend le vaisseau au pilote automatique
+    if (state.auto && (inp.thrust !== 0 || inp.yaw !== 0 || inp.pitch !== 0)) {
+      state.auto = false;
+      ctx.ui.setCaption([{ kind: "text", text: "Vous avez repris la main." }]);
+    }
+    let yawIn = inp.yaw, pitchIn = inp.pitch, thrustIn = inp.thrust;
+    let turboOn = inp.turbo;
+    if ((inp.align || state.auto) && state.target) {
+      // le nez se tourne vers la planète visée ; en pilote automatique, on y va aussi
       localDir(state.target, w);
       yawIn = THREE.MathUtils.clamp(-w.x * 3, -1, 1);
       pitchIn = THREE.MathUtils.clamp(w.y * 3, -1, 1);
       if (w.z > 0 && Math.abs(w.x) < 0.2) yawIn = 1;   // cible dans le dos : demi-tour par la gauche
+      if (state.auto) {
+        const p = ctx.planet(state.target), far = pos.distanceTo(p.home) / p.radius;
+        const facing = -w.z;                           // 1 : droit devant
+        // on ne pousse que le nez à peu près dans l'axe ; loin, turbo ; près, on laisse filer
+        thrustIn = facing > 0.85 ? (far > NEAR + 2 || vel.length() < 30 ? 1 : 0) : facing > 0.4 ? 0.3 : -0.4;
+        turboOn = far > 14 && facing > 0.97;
+      }
     }
+    // tenir la poussée fait venir le turbo
+    state.held = thrustIn > 0 && !state.auto ? state.held + dt : 0;
+    if (state.held > TURBO_AFTER) turboOn = true;
+    inp.turbo = turboOn;
     yawRate += (yawIn * YAW - yawRate) * Math.min(1, dt * 4);
     pitchRate += (pitchIn * PITCH - pitchRate) * Math.min(1, dt * 4);
     quat.multiply(qt.setFromAxisAngle(UP, yawRate * dt)).multiply(qt.setFromAxisAngle(RIGHT, pitchRate * dt)).normalize();
 
-    const turbo = inp.turbo && inp.thrust > 0;
+    const turbo = turboOn && thrustIn > 0;
     v.copy(FWD).applyQuaternion(quat);
-    vel.addScaledVector(v, inp.thrust * ACCEL * (turbo ? TURBO : 1) * dt);
+    vel.addScaledVector(v, thrustIn * ACCEL * (turbo ? TURBO : 1) * dt);
     vel.multiplyScalar(Math.exp(-DAMP * dt));
     const max = turbo ? MAX_TURBO : MAX;
     if (vel.length() > max) vel.setLength(THREE.MathUtils.lerp(vel.length(), max, Math.min(1, dt * 2)));
     pos.addScaledVector(vel, dt);
     state.speed = vel.length();
-    state.thrust += ((inp.thrust > 0 ? (turbo ? 1 : 0.45) : 0) - state.thrust) * Math.min(1, dt * 3);
+    state.thrust += ((thrustIn > 0 ? (turbo ? 1 : 0.45) : 0) - state.thrust) * Math.min(1, dt * 3);
 
     // le soleil repousse : on n'entre pas dedans
     v.copy(pos).sub(SUN_POS);
@@ -179,6 +228,8 @@ export function createFlight(ctx: Ctx, hooks: FlightHooks) {
         vel.addScaledVector(v, -Math.min(0, vel.dot(v)) * 1.6);
       }
       if (d < NEAR && d < best) { best = d; nearest = p.key; }
+      // la planète visée : la mise en orbite se fait dès qu'on est à portée
+      if (p.key === state.target && d < NEAR) { void dock(p.key); return; }
     }
     state.near = nearest;
     // trop près pour passer à côté : la mise en orbite se fait d'elle-même
@@ -215,7 +266,7 @@ export function createFlight(ctx: Ctx, hooks: FlightHooks) {
     if (ctx.controls) {
       ctx.controls.stick.rotation.z += (-yawRate / YAW * 0.22 - ctx.controls.stick.rotation.z) * Math.min(1, dt * 8);
       ctx.controls.stick.rotation.x += (-pitchRate / PITCH * 0.18 - ctx.controls.stick.rotation.x) * Math.min(1, dt * 8);
-      const gaz = state.state === "home" ? Math.max(0, state.input.thrust) * (state.input.turbo ? 1 : 0.6) : 0;
+      const gaz = state.state === "home" ? Math.min(1, state.thrust * 1.4) : 0;
       ctx.controls.throttle.rotation.x += (-gaz * 0.6 - ctx.controls.throttle.rotation.x) * Math.min(1, dt * 6);
     }
   }
@@ -223,6 +274,6 @@ export function createFlight(ctx: Ctx, hooks: FlightHooks) {
   /** distance (en unités) et direction à l'écran d'une planète */
   const distanceTo = (key: ProjectKey) => ctx.planet(key).home.distanceTo(pos);
 
-  return { state, update, dock, undock, setTarget, distanceTo };
+  return { state, update, dock, undock, setTarget, engage, distanceTo };
 }
 export type Flight = ReturnType<typeof createFlight>;

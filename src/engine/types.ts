@@ -101,8 +101,9 @@ export interface Ctx {
   /** l'éjection cherche à attirer l'œil (en vol libre) */
   attract: boolean;
   attractLeds: THREE.MeshStandardMaterial[];
-  /** le capot rouge de l'éjection, qui pulse */
+  /** le capot rouge de l'éjection et son halo, qui respirent en vol */
   ejectGlow?: THREE.MeshPhysicalMaterial;
+  ejectHalo?: THREE.MeshBasicMaterial;
   /** éclairage propre de l'interrupteur FEUX CABINE et de l'éjection, pour les trouver dans le noir */
   switchGlow: { labels: THREE.MeshStandardMaterial[]; leds: THREE.MeshStandardMaterial[] };
 
