@@ -20,7 +20,7 @@ const HAUT = 0.15, PROFOND = 0.26;
 /** réduction : rayon d'orbite de la maquette (m) pour un rayon d'orbite du ciel. Avec beaucoup de
     projets, la maquette se resserre : l'orbite la plus large ne dépasse pas 0,19 m (l'emprise
     qu'elle avait avec trois planètes). */
-const ECHELLE = Math.min(0.00085, 0.19 / (105 + 60 * Math.max(0, PROJECTS.length - 1)));
+const ECHELLE = Math.min(0.00085, 0.19 / (130 + 57.5 * Math.max(0, PROJECTS.length - 1)));
 
 export interface Mini { key: ProjectKey; group: THREE.Group; hit: THREE.Mesh; sphere: THREE.Mesh; label: THREE.Mesh; arm: THREE.Mesh }
 
@@ -86,6 +86,7 @@ export function buildOrrery(ctx: Ctx) {
     const planet = ctx.planet(p.key), rm = planet.orbitR * ECHELLE, rp = planetRadius(p.key) * 0.00055;
     // la piste de cette orbite
     const piste = shadowy(new THREE.Mesh(new THREE.TorusGeometry(rm, 0.002, 8, 96), chrome));
+    piste.rotation.x = planet.inc;                 // la piste penche comme l'orbite
     plan.add(piste);
     // le bras, du soleil à la miniature (replacé à chaque image)
     const arm = shadowy(new THREE.Mesh(tige, chrome));
@@ -149,7 +150,8 @@ export function buildOrrery(ctx: Ctx) {
     for (const m of minis) {
       const p = ctx.planet(m.key), r = p.orbitR * ECHELLE;
       // dans le plan de l'orbite : x vers la droite, y vers le fond (comme la profondeur du ciel)
-      m.group.position.set(r * Math.cos(p.phase), r * Math.sin(p.phase), 0);
+      // inclinée comme dans le ciel : la hauteur sort du plan de la maquette
+      m.group.position.set(r * Math.cos(p.phase), r * Math.sin(p.phase) * Math.cos(p.inc), r * Math.sin(p.phase) * Math.sin(p.inc));
       d.copy(m.group.position);
       m.arm.scale.y = d.length();
       m.arm.position.copy(d).multiplyScalar(0.5);

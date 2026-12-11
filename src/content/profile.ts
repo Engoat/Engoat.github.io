@@ -20,7 +20,7 @@ export const SKILLS: Skill[] = [
   { key: "python", title: "Python", text: "Back-end et données : API web avec FastAPI, analyse avec pandas, pipelines de collecte et de nettoyage." },
   { key: "sql", title: "SQL", text: "PostgreSQL pour les applications, DuckDB pour l'analyse : Crible fait tourner DuckDB dans le navigateur. Jointures, agrégations, conception de schémas." },
   { key: "ml", title: "Machine learning", text: "Apprentissage supervisé avec scikit-learn : régression, classification, validation croisée, choix des métriques." },
-  { key: "web", title: "TypeScript · React", text: "Interfaces en React et TypeScript, construites avec Vite. Nexus, Crible, FootPoloy, Eur and K et ce portfolio en sont des exemples." },
+  { key: "web", title: "TypeScript · React", text: "Interfaces en React et TypeScript, construites avec Vite. Nexus, Crible, Mercato, Eur and K et ce portfolio en sont des exemples." },
   { key: "java", title: "Java", text: "Back-end en Java 21 avec Spring Boot 3 : API REST, extraction de texte depuis des fichiers Word et PDF." },
 ];
 
@@ -76,14 +76,14 @@ export const PROJECTS: Project[] = [
   },
   {
     key: "footpoloy",
-    name: "FootPoloy",
+    name: "Mercato",
     text: "Jeu de plateau de football pour 2 à 6 joueurs sur le même écran. On achète des clubs, on y construit des centres d'entraînement puis un stade, on vend jusqu'à 49 % d'un club en parts, on prête de l'argent aux autres joueurs. Le moteur des règles est séparé de l'interface et vérifié par 92 tests, dont 200 parties jouées par des robots.",
     slip: "Jeu de plateau de football, 2 à 6 joueurs : clubs, stades, parts et prêts entre joueurs.",
     repo: `${GITHUB}/footpoloy`,
     stack: ["TypeScript", "React", "Vite", "Tailwind CSS", "Vitest"],
     color: "#0b3d2e",
     icon: false,
-    shot: { src: "footpoloy", alt: "FootPoloy : partie à trois joueurs, le plateau de 40 cases sur une pelouse rayée, les dés au centre et le panneau du joueur dont c'est le tour." },
+    shot: { src: "footpoloy", alt: "Mercato : partie à trois joueurs, le plateau en album de vignettes, les clubs achetés collés à leur place, les paquets de cartes et les dés au centre." },
   },
   {
     key: "eurandk",

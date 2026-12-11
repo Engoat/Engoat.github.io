@@ -25,7 +25,7 @@ export interface DemoScript {
 }
 
 export interface DirectorHooks {
-  /** « Revenir au cockpit » : refait le voyage en sens inverse */
+  /** « Reprendre le vol » : quitte l'orbite, on pilote de nouveau */
   back(): void;
 }
 
@@ -46,12 +46,12 @@ export function createDirector(ctx: Ctx, hooks: DirectorHooks) {
 
   /* La visite va au rythme du visiteur : rien n'avance seul. « Suivant », sous le texte
      de la tour, finit d'écrire la phrase puis passe à la suivante ; la barre du bas
-     garde « Passer la visite » et « Revenir au cockpit ». */
+     garde « Passer la visite » et « Reprendre le vol ». */
   function caption(final: boolean) {
     const items: CaptionItem[] = final
       ? [{ kind: "button", label: "Revoir la visite", onClick: () => { void start(s.target); } }]
       : [{ kind: "button", label: "Passer la visite", onClick: finish }];
-    items.push({ kind: "button", label: "Revenir au cockpit", onClick: hooks.back });
+    items.push({ kind: "button", label: "Reprendre le vol", onClick: hooks.back });
     ctx.ui.setCaption(items);
   }
 

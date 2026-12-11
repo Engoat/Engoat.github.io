@@ -4,6 +4,8 @@ import type { Ctx } from "./types";
 /* La tête du pilote : elle suit sa cible (au repos, ou penchée vers le ruban), et
    reçoit par-dessus les secousses et l'inertie de la poussée, sans qu'elles
    s'accumulent d'une image à l'autre. */
+const UP = new THREE.Vector3(0, 1, 0);
+
 export function createHead(ctx: Ctx) {
   const { camera } = ctx;
   const base = camera.position.clone();
@@ -27,6 +29,11 @@ export function createHead(ctx: Ctx) {
     camera.position.copy(base).add(sway);
     look.lerp(ctx.camTarget.look, Math.min(1, dt * 3));
     camera.lookAt(look);
+    // le pilote tourne la tête (clic glissé) sans que le vaisseau tourne
+    if (ctx.look.yaw || ctx.look.pitch) {
+      camera.rotateOnWorldAxis(UP, ctx.look.yaw);
+      camera.rotateX(ctx.look.pitch);
+    }
     leanK += (ctx.camTarget.lean - leanK) * Math.min(1, dt * 3);
     const fov = THREE.MathUtils.lerp(baseFov, ctx.camTarget.fov, leanK) + (ctx.reduced ? 0 : thrust * 6);
     if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }

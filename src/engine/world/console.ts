@@ -46,15 +46,19 @@ export function buildConsoles(ctx: Ctx) {
     top.receiveShadow = true;
     cockpit.add(top);
   }
+  let stick!: THREE.Group, throttle!: THREE.Group;
   {
     const g = new THREE.Group();
     g.position.set(0.42, -0.535, -0.56);
     cockpit.add(g);
     g.add(shadowy(new THREE.Mesh(new THREE.SphereGeometry(0.045, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), M.black)));
+    // le manche pivote sur sa rotule (voir actions/flight.ts)
+    stick = new THREE.Group();
+    g.add(stick);
     const shaft = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.013, 0.1, 16), M.chrome));
-    shaft.position.y = 0.06; g.add(shaft);
+    shaft.position.y = 0.06; stick.add(shaft);
     const grip = shadowy(new THREE.Mesh(new THREE.CapsuleGeometry(0.024, 0.035, 8, 20), mat(0x1a1a1a, 0.6)));
-    grip.position.y = 0.125; grip.rotation.z = Math.PI / 2; grip.rotation.y = 0.3; g.add(grip);
+    grip.position.y = 0.125; grip.rotation.z = Math.PI / 2; grip.rotation.y = 0.3; stick.add(grip);
   }
   {
     const g = new THREE.Group();
@@ -62,13 +66,18 @@ export function buildConsoles(ctx: Ctx) {
     cockpit.add(g);
     const slotT = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.002, 0.2), M.black);
     slotT.position.y = 0.001; g.add(slotT);
+    // la manette pivote au fond de sa fente : poussée vers l'avant, le vaisseau accélère
+    throttle = new THREE.Group();
+    g.add(throttle);
     const arm = shadowy(new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.08, 0.018), M.chrome));
-    arm.position.set(0, 0.04, -0.01); g.add(arm);
+    arm.position.set(0, 0.04, -0.01); throttle.add(arm);
     const knob = shadowy(new THREE.Mesh(new RoundedBoxGeometry(0.11, 0.032, 0.048, 3, 0.014), mat(0x1a1a1a, 0.6)));
-    knob.position.set(0, 0.092, -0.012); g.add(knob);
+    knob.position.set(0, 0.092, -0.012); throttle.add(knob);
     const gaz = tex.placard("GAZ", 0.05, 0.016);
     gaz.rotation.x = -Math.PI / 2; gaz.position.set(0.06, 0.0015, 0.09); g.add(gaz);
   }
+
+  ctx.controls = { stick, throttle };
 
   // écusson de mission, cousu sur la paroi gauche
   {

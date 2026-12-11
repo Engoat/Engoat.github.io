@@ -155,8 +155,9 @@ export function buildPanel(ctx: Ctx) {
     ctx.buttons[key] = b;
     return b;
   }
-  /* le gros bouton, au centre : il fait sortir la maquette des planètes (voir world/orrery.ts) */
-  korry(panel, "planetes", 0, -0.15, ["PLANÈTES"], { w: 0.15, h: 0.094, striped: true, attract: true });
+  /* PLANÈTES fait sortir la maquette des planètes (voir world/orrery.ts) : une carte, pour choisir où
+     aller ; le centre de la planche est à l'éjection */
+  korry(wings[1], "planetes", 0.358, -0.135, ["PLANÈTES"], { w: 0.095, h: 0.062 });
   // le dossier à gauche, le contact à droite : chacun imprime son ruban
   korry(wings[-1], "dossier", -0.2, -0.135, ["DOSSIER"], { w: 0.09, h: 0.062 });
   korry(wings[1], "contact", 0.105, -0.135, ["CONTACT"], { w: 0.09, h: 0.062 });
@@ -207,10 +208,28 @@ export function buildPanel(ctx: Ctx) {
     hitbox(g, "lights", 0.05, 0.06, 0.05, "toggle", lever).cap.position.set(0, 0.006, 0.02);
   }
   {
-    // ÉJECTION : interrupteur rouge sous capot, sur fond rayé
+    /* ÉJECTION : au centre de la planche, deux fois plus grand que les autres commandes, interrupteur
+       rouge sous capot sur fond rayé, cerné de lampes rouges qui courent : c'est la sortie vers le
+       portfolio classique, pour qui ne veut pas piloter */
     const g = new THREE.Group();
-    g.position.set(0.345, -0.13, 0.03);
-    wings[1].add(g);
+    g.position.set(0, -0.15, 0.03);
+    g.scale.setScalar(2.1);
+    panel.add(g);
+    {
+      const hw = 0.036, hh = 0.042, n = 22, per = 2 * (2 * hw + 2 * hh);
+      for (let i = 0; i < n; i++) {
+        let d = (i / n) * per, x = 0, y = 0;
+        if (d < 2 * hw) { x = -hw + d; y = hh; }
+        else if ((d -= 2 * hw) < 2 * hh) { x = hw; y = hh - d; }
+        else if ((d -= 2 * hh) < 2 * hw) { x = hw - d; y = -hh; }
+        else { d -= 2 * hw; x = -hw; y = -hh + d; }
+        const m = mat(0x2a0503, 0.4, 0, { emissive: 0xff3b2f, emissiveIntensity: 0 });
+        const led = new THREE.Mesh(new THREE.CircleGeometry(0.0024, 14), m);
+        led.position.set(x, y + 0.004, 0.0014);
+        g.add(led);
+        ctx.attractLeds.push(m);
+      }
+    }
     const bg = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.06), mat(0xffffff, 0.6, 0, { map: tex.canvas(256, 256, stripes) }));
     bg.position.set(0, 0.004, 0.0008); g.add(bg);
     const lever = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.0036, 0.005, 0.03, 14), M.red));
@@ -220,8 +239,9 @@ export function buildPanel(ctx: Ctx) {
     const hinge = new THREE.Group();
     hinge.position.set(0, 0.03, 0.004);
     g.add(hinge);
-    const cover = shadowy(new THREE.Mesh(new RoundedBoxGeometry(0.036, 0.054, 0.02, 2, 0.005),
-      new THREE.MeshPhysicalMaterial({ color: 0xc0281f, roughness: 0.25, transparent: true, opacity: 0.78 })));
+    const coverMat = new THREE.MeshPhysicalMaterial({ color: 0xc0281f, roughness: 0.25, transparent: true, opacity: 0.8, emissive: 0xff2a1a, emissiveIntensity: 0 });
+    ctx.ejectGlow = coverMat;
+    const cover = shadowy(new THREE.Mesh(new RoundedBoxGeometry(0.036, 0.054, 0.02, 2, 0.005), coverMat));
     cover.position.set(0, -0.027, 0.012);
     hinge.add(cover);
     const pl = tex.placard("ÉJECTION", 0.07, 0.017, { color: "#ff8a7a" });
@@ -244,10 +264,10 @@ export function updatePanel(ctx: Ctx, t: number, dt: number) {
     if (b.kind) continue;
     b.cap.position.z += ((b.depth ? 0.016 : 0.024) - b.cap.position.z) * Math.min(1, dt * 30);
     let glow = b.on || power.lamp === b.key ? 2.4 : night.k * 0.32 * power.k;
-    // le gros bouton PLANÈTES respire en ambre tant qu'on ne l'a pas touché : impossible à rater
-    if (b.key === "planetes" && ctx.attract && !b.on) glow = power.k * (ctx.reduced ? 1.6 : 0.7 + 1.9 * (0.5 + 0.5 * Math.sin(t * 3.4)));
     b.capMat.emissiveIntensity += (glow - b.capMat.emissiveIntensity) * Math.min(1, dt * 8);
   }
+  // l'éjection clignote tant qu'on vole : le capot rouge s'allume par pulsations, les lampes courent autour
+  if (ctx.ejectGlow) ctx.ejectGlow.emissiveIntensity = power.k * (ctx.attract ? (ctx.reduced ? 0.8 : 0.25 + 1.1 * Math.max(0, Math.sin(t * 4.2)) ** 2) : 0.1);
   ctx.attractLeds.forEach((m, i) => {
     m.emissiveIntensity = power.k * (ctx.attract ? (ctx.reduced ? 1.6 : 0.2 + 3.2 * Math.max(0, Math.sin(t * 5 - i * 0.55)) ** 3) : 0.12);
   });

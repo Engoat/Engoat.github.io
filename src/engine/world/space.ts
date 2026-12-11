@@ -128,14 +128,14 @@ interface PlanetSpec { name: string; paint: (g: CanvasRenderingContext2D, W: num
 
 // atmosphère de Nexus : violet de l'arbre (#6B2BD9) éclairci par la diffusion ; Crible : une poussière
 // chaude tirée de son vermillon (#E8432A), comme le ciel de Mars ; Enzball : le bleu de la Premier League
-// éclairci ; FootPoloy : la brume verte d'une pelouse ; Eur and K : le bleu ciel de la boutique.
+// éclairci ; Mercato : le gris bleuté du papier de l'album ; Eur and K : le bleu ciel de la boutique.
 // Lumières de nuit : sodium (l'encre colorée de Nexus et de Crible), projecteurs de stade (Enzball),
-// or des pièces (FootPoloy), fil blanc des étiquettes (Eur and K).
+// rouge du tampon (Mercato), fil blanc des étiquettes (Eur and K).
 const SPECS: Record<ProjectKey, PlanetSpec> = {
   nexus: { name: "NEXUS", paint: paintNexus, look: { atmo: 0x9a86e8, lights: 0xffb35c, seed: 1.7 }, radius: 62, tilt: [0.32, 2.2, 0.18] },
   crible: { name: "CRIBLE", paint: paintCrible, look: { atmo: 0xe9a07e, lights: 0xffa35a, seed: 7.3 }, radius: 50, tilt: [0.2, 0.7, -0.1] },
   enzball: { name: "ENZBALL", paint: paintEnzball, look: { atmo: 0x7d93ff, lights: 0xdfe8ff, seed: 3.1 }, radius: 56, tilt: [0.28, 1.4, 0.12] },
-  footpoloy: { name: "FOOTPOLOY", paint: paintFootpoloy, look: { atmo: 0x8fd1a8, lights: 0xf2c14e, seed: 5.6 }, radius: 52, tilt: [0.22, 3.6, -0.06] },
+  footpoloy: { name: "MERCATO", paint: paintFootpoloy, look: { atmo: 0xc9d6ea, lights: 0xff5a6e, seed: 5.6 }, radius: 52, tilt: [0.22, 3.6, -0.06] },
   eurandk: { name: "EUR AND K", paint: paintEurandk, look: { atmo: 0x9cc7f2, lights: 0xf4f7ff, seed: 8.9 }, radius: 48, tilt: [0.3, 5.1, 0.1] },
 };
 
@@ -149,17 +149,23 @@ export const SUN_POS = new THREE.Vector3(Math.sin(SUN_AZ) * Math.cos(SUN_EL), Ma
 const ORBIT_U = new THREE.Vector3(1, 0, 0), ORBIT_W = new THREE.Vector3(0, 0.22, -0.975).normalize();
 export const ORBIT_TILT = Math.atan2(0.22, 0.975);
 
-/** l'orbite d'un projet : de plus en plus large, de plus en plus lente, déphasée */
+/** l'axe autour duquel chaque orbite s'incline hors du plan commun */
+const ORBIT_N = new THREE.Vector3().crossVectors(ORBIT_U, ORBIT_W).normalize();
+/* Chaque projet a son orbite : de plus en plus large et lente, inclinée à sa façon. Les phases et
+   les inclinaisons de départ ont été cherchées pour qu'au lancement les cinq planètes soient toutes
+   dans le hublot, éclairées de face, à des hauteurs différentes et à plus de 12° l'une de l'autre
+   comme du soleil : plus aucune n'en cache une autre. Au-delà de cinq projets, les suivants
+   reprennent le même schéma un cran plus loin. */
+const START: [number, number][] = [[0.42, -0.67], [2.4, 0.65], [1.45, 0.68], [0.79, 0.58], [0.43, 0.09]];
 export function orbitOf(key: ProjectKey) {
   const i = Math.max(0, PROJECTS.findIndex((p) => p.key === key));
-  // phases de départ : de part et d'autre du soleil, côté éloigné (éclairées de face), réparties
-  // entre 2,55 et 0,45 rad quel que soit le nombre de projets (au-delà, une planète partirait
-  // devant le soleil, vue de nuit)
-  const n = Math.max(1, PROJECTS.length - 1);
-  return { r: 105 + 60 * i, periode: 150 + 110 * i, phase: 2.55 - 2.1 * i / n };
+  const [phase, inc] = START[i % START.length];
+  return { r: 130 + 57.5 * i, periode: 420 + 180 * i, phase, inc };
 }
-const orbitPoint = (r: number, phase: number, out: THREE.Vector3) =>
-  out.copy(SUN_POS).addScaledVector(ORBIT_U, r * Math.cos(phase)).addScaledVector(ORBIT_W, r * Math.sin(phase));
+const orbitPoint = (r: number, phase: number, inc: number, out: THREE.Vector3) =>
+  out.copy(SUN_POS).addScaledVector(ORBIT_U, r * Math.cos(phase))
+    .addScaledVector(ORBIT_W, r * Math.sin(phase) * Math.cos(inc))
+    .addScaledVector(ORBIT_N, r * Math.sin(phase) * Math.sin(inc));
 /** vitesse de rotation propre des planètes, la même dans le ciel et sur la maquette (rad/s) */
 export const SPIN = 0.14;
 
@@ -182,7 +188,7 @@ function makePlanet(space: THREE.Group, ctx: Ctx, key: ProjectKey): Planet {
   const shell = new THREE.Mesh(new THREE.SphereGeometry(1.035, 96, 64), atmosphereMaterial(spec.look));
   shell.raycast = () => {};       // la couronne ne bloque pas les clics sur la planète
   mesh.add(shell);
-  const home = orbitPoint(o.r, o.phase, new THREE.Vector3());
+  const home = orbitPoint(o.r, o.phase, o.inc, new THREE.Vector3());
   mesh.position.copy(home);
   mesh.scale.setScalar(spec.radius);
   mesh.rotation.set(...spec.tilt);
@@ -190,8 +196,8 @@ function makePlanet(space: THREE.Group, ctx: Ctx, key: ProjectKey): Planet {
   space.add(mesh);
   return {
     key, name: spec.name, mesh, shell, map, detail: null, home, frozen: false,
-    orbitR: o.r, phase: o.phase, omega: (Math.PI * 2) / o.periode,
-    approach: new THREE.Vector3(), qAlign: new THREE.Quaternion(), approachLocal: new THREE.Vector3(), radius: spec.radius,
+    orbitR: o.r, phase: o.phase, inc: o.inc, omega: (Math.PI * 2) / o.periode,
+    approach: new THREE.Vector3(), radius: spec.radius,
   };
 }
 
@@ -215,7 +221,11 @@ function makeSun() {
 export function buildSpace(ctx: Ctx) {
   const space = new THREE.Group();
   ctx.scene.add(space);
-  space.add(buildStars());
+  // les étoiles sont trop loin pour bouger quand le vaisseau avance : elles ne font que tourner
+  const sky = new THREE.Group();
+  sky.add(buildStars());
+  ctx.scene.add(sky);
+  ctx.sky = sky;
   space.add(makeSun());
   ctx.space = space;
   ctx.planets = {};
@@ -227,17 +237,15 @@ export function buildSpace(ctx: Ctx) {
     for (const p of Object.values(ctx.planets)) {
       if (p.frozen) continue;
       p.phase += p.omega * dt;
-      orbitPoint(p.orbitR, p.phase, p.home);
+      orbitPoint(p.orbitR, p.phase, p.inc, p.home);
     }
   };
-  /** on part vers une planète : elle s'arrête, et on calcule le virage et l'approche depuis sa place */
+  /** on se met en orbite : la planète s'arrête ; en orbite, elle est au centre du hublot, à une
+      distance qui lui donne toujours la même taille apparente (repère de la cabine) */
   ctx.freezePlanet = (key) => {
     const p = ctx.planets[key]!;
     p.frozen = true;
-    // à l'arrivée, la planète est au centre du hublot, à une distance qui lui donne la même taille apparente
     p.approach.set(0.04, 0.12, -1).normalize().multiplyScalar(52 * p.radius / 21);
-    p.qAlign.setFromUnitVectors(p.home.clone().normalize(), p.approach.clone().normalize());
-    p.approachLocal.copy(p.approach).applyQuaternion(p.qAlign.clone().invert());
   };
   ctx.releasePlanet = (key) => { ctx.planets[key]!.frozen = false; };
 

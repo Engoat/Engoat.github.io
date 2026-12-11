@@ -2,10 +2,10 @@ import type { Ctx } from "../types";
 import type { Hud } from "./hud";
 import type { DemoScript } from "./director";
 
-/* La fiche de FootPoloy reprend le jeu : la pelouse rayée, l'or des pièces, le plateau de
+/* La fiche de Mercato reprend le jeu : le bleu nuit de l'album, le rouge du tampon, le plateau de
    40 cases et les vrais chiffres de src/engine/data.ts (Real Madrid : 400 M€, loyer de 50 M€
    nu à 2 000 M€ avec un stade). */
-const FP = { gazon: "#0b3d2e", gazon2: "#0f4a37", craie: "#f4f1e6", or: "#f2c14e", encre: "#0c1f18", doux: "#9fc2b2", liga: "#1d3557" };
+const FP = { gazon: "#14213d", gazon2: "#1c2c4f", craie: "#f8fafb", or: "#ff5a6e", encre: "#121a26", doux: "#aab6c8", liga: "#1d3557" };
 const font = (w: number, px: number) => `${w} ${Math.round(px * 1.22)}px "Instrument Sans"`;
 const titre = (px: number) => `700 ${Math.round(px * 1.22)}px "Barlow Condensed"`;
 /* la couleur du championnat de chaque case, dans l'ordre du plateau (null : case spéciale) */
@@ -53,7 +53,7 @@ export function createFootpoloyDemo(ctx: Ctx, hud: Hud): DemoScript {
   async function run(ok: () => boolean) {
     c.on = true;
     let a = anim(1.6, (k) => { c.board = k; });
-    await hud.say("Bienvenue sur FootPoloy, un jeu de plateau de football pour 2 à 6 joueurs autour du même écran.");
+    await hud.say("Bienvenue sur Mercato, un jeu de plateau de football pour 2 à 6 joueurs autour du même écran.");
     if (!ok()) return false;
     await a;
     // les dés roulent, puis le pion avance de 6 + 5 cases jusqu'à… la case 39, le Real Madrid
@@ -80,7 +80,7 @@ export function createFootpoloyDemo(ctx: Ctx, hud: Hud): DemoScript {
     await hud.say("Les joueurs se prêtent de l'argent, au taux et pour la durée qu'ils négocient. Qui ne peut plus payer passe en mode dette, et peut finir en faillite.");
     if (!ok()) return false;
     await a;
-    hud.state.title = "FOOTPOLOY · EN BREF";
+    hud.state.title = "MERCATO · EN BREF";
     for (let i = 0; i < BRIEF.length; i++) {
       c.brief = i; hud.state.dirty = true;
       await hud.say(BRIEF[i].text);
@@ -117,7 +117,7 @@ export function createFootpoloyDemo(ctx: Ctx, hud: Hud): DemoScript {
   function drawBrief(g: G, cx: number, cy: number, cw: number) {
     BRIEF.forEach((b, i) => {
       const y = cy + 104 + i * 52, done = i < c.brief || c.brief >= BRIEF.length, on = i === c.brief;
-      g.fillStyle = on ? FP.or : done ? "#7fd1a0" : FP.doux;
+      g.fillStyle = on ? FP.or : done ? "#f8fafb" : FP.doux;
       g.font = font(on ? 700 : 600, 19); g.textAlign = "left"; g.textBaseline = "middle";
       g.fillText(`${done ? "✓" : on ? "▸" : "·"} ${b.nom}`, cx + 24, y);
     });
@@ -127,7 +127,7 @@ export function createFootpoloyDemo(ctx: Ctx, hud: Hud): DemoScript {
     g.strokeStyle = "rgba(242,193,78,.5)"; g.lineWidth = 2; g.stroke();
     g.textBaseline = "middle"; g.textAlign = "left";
     if (c.brief === 0) {
-      ([["MERCATO", "#f2c14e", "Vente d'un jeune talent au prix fort : reçois 150."], ["FIFA", "#7ec8e3", "Audit FIFA des infrastructures : paie 40 par Centre d'entraînement et 115 par Stade."]] as const).forEach(([deck, col, t], i) => {
+      ([["MERCATO", "#ff5a6e", "Vente d'un jeune talent au prix fort : reçois 150."], ["FIFA", "#7ec8e3", "Audit FIFA des infrastructures : paie 40 par Centre d'entraînement et 115 par Stade."]] as const).forEach(([deck, col, t], i) => {
         const y = oy + 20 + i * 168;
         g.fillStyle = FP.craie; g.beginPath(); g.roundRect(ox + 20, y, w - 40, 152, 10); g.fill();
         g.fillStyle = col; g.fillRect(ox + 20, y, w - 40, 36);
@@ -155,7 +155,7 @@ export function createFootpoloyDemo(ctx: Ctx, hud: Hud): DemoScript {
     } else {
       g.fillStyle = FP.craie; g.beginPath(); g.roundRect(ox + 20, oy + 30, w - 40, 84, 8); g.fill();
       g.fillStyle = FP.encre; g.font = font(700, 19); g.fillText("Reprendre la partie", ox + 36, oy + 58);
-      g.fillStyle = "#4b6159"; g.font = font(400, 16); g.fillText("sauvegarde automatique", ox + 36, oy + 88);
+      g.fillStyle = "#4a5667"; g.font = font(400, 16); g.fillText("sauvegarde automatique", ox + 36, oy + 88);
       g.fillStyle = FP.craie; g.font = '500 18px "IBM Plex Mono"'; g.fillText("footpoloy-tour-41.json", ox + 20, oy + 170);
       g.fillStyle = FP.doux; g.font = font(400, 16); g.fillText("export et import d'une partie", ox + 20, oy + 200);
     }
@@ -168,7 +168,7 @@ export function createFootpoloyDemo(ctx: Ctx, hud: Hud): DemoScript {
     for (let i = 0; i < 9; i++) { g.fillStyle = i % 2 ? FP.gazon2 : FP.gazon; g.fillRect(cx + i * cw / 9, cy, cw / 9 + 1, ch); }
     g.fillStyle = "rgba(0,0,0,.3)"; g.fillRect(cx, cy, cw, 64);
     g.fillStyle = FP.or; g.font = titre(34); g.textBaseline = "middle"; g.textAlign = "left";
-    g.fillText("FOOTPOLOY", cx + 24, cy + 34);
+    g.fillText("MERCATO", cx + 24, cy + 34);
     g.fillStyle = FP.doux; g.font = font(600, 16); g.textAlign = "right"; g.fillText("2 à 6 joueurs · même écran", cx + cw - 22, cy + 34);
     g.textAlign = "left";
     if (c.brief >= 0) { drawBrief(g, cx, cy, cw); return; }

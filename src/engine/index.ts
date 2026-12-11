@@ -14,7 +14,8 @@ import { buildHands, placeHandsAtRest, updateArm } from "./world/hands";
 import { applyWear, exportWearable } from "./world/wear";
 import { buildDetails } from "./world/details";
 import { createSlip } from "./actions/slip";
-import { createTravel } from "./actions/travel";
+import { createFlight } from "./actions/flight";
+import { createPilot } from "./actions/flightHud";
 import { createCommands } from "./actions/commands";
 import { createOrrery } from "./actions/orrery";
 import { createDirector } from "./demo/director";
@@ -84,6 +85,7 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
     M: createMaterials(),
     camHome,
     camTarget: { pos: camHome.pos.clone(), look: camHome.look.clone(), lean: 0, fov: 52 },
+    look: { yaw: 0, pitch: 0 },
   } as Ctx;
 
   buildSpace(ctx);
@@ -106,12 +108,13 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
 
   const slip = createSlip(ctx);
   let commands: ReturnType<typeof createCommands>;
-  const director = createDirector(ctx, { back: () => commands.act("engage_" + travel.state.target) });
-  const travel = createTravel(ctx, {
+  const director = createDirector(ctx, { back: () => commands.act("engage_" + (flight.state.docked ?? "nexus")) });
+  const flight = createFlight(ctx, {
     arrived: (t) => { void director.start(t); },
     leaving: () => director.stop(),
   });
-  commands = createCommands(ctx, slip, travel, orrery);
+  commands = createCommands(ctx, slip, flight, orrery);
+  const pilot = createPilot(ctx, flight, canvas, { dock: (key) => commands.act("engage_" + key) });
   const head = createHead(ctx);
 
   /* --- clics : commandes du cockpit, ruban, ou planète vue par le hublot --- */
@@ -133,9 +136,9 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
     const hit = ray.intersectObjects(caps, false).find((h) => h.object.visible);
     return hit ? hit.object.userData.button.key : null;
   }
-  // une planète du hublot, si rien du cockpit ne la cache (au repos seulement)
+  // une planète du hublot, si rien du cockpit ne la cache (en vol libre seulement)
   function pickPlanet(): ProjectKey | null {
-    if (travel.state.state !== "home") return null;
+    if (flight.state.state !== "home") return null;
     const meshes = Object.values(ctx.planets).map((p) => p.mesh);
     const hit = ray.intersectObjects(meshes, false)[0];
     if (!hit) return null;
@@ -144,7 +147,7 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
   }
   // une miniature de la maquette (elles ne se touchent que maquette sortie, au repos)
   function pickMini(): ProjectKey | null {
-    if (travel.state.state !== "home" || !orrery.state.open) return null;
+    if (flight.state.state !== "home" || !orrery.state.open) return null;
     const hit = ray.intersectObjects(orrery.hits, false).find((h) => h.object.visible);
     return hit ? (hit.object.userData.button.key.slice(5) as ProjectKey) : null;
   }
@@ -159,17 +162,18 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
     const mini = pickMini();
     orrery.hover(mini);
     // la carte détaillée de la planète survolée se prépare à l'avance : le départ ne saccade pas
-    if (mini && mini !== warmed) { warmed = mini; setTimeout(() => { if (travel.state.state === "home") ctx.detailPlanet(mini); }, 150); }
+    if (mini && mini !== warmed) { warmed = mini; setTimeout(() => { if (flight.state.state === "home" && flight.state.near === mini) ctx.detailPlanet(mini); }, 150); }
     canvas.classList.toggle("hot", pickNext() || !!pickButton() || mini !== null || !!pickPlanet());
   };
   let warmed: ProjectKey | null = null;
   const onClick = (e: MouseEvent) => {
+    if (pilot.consumeDrag()) return;               // fin d'un regard glissé, pas un clic
     aim(e);
     if (pickNext()) { director.next(); return; }
     const key = pickButton();
     if (key && !key.startsWith("mini_")) { commands.act(key); return; }
     const target = pickMini() ?? pickPlanet();
-    if (target) commands.act("engage_" + target);
+    if (target) commands.act("target_" + target);
   };
   canvas.addEventListener("pointermove", onMove);
   canvas.addEventListener("click", onClick);
@@ -199,10 +203,11 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
     ctx.anim.step(dt);
     updatePanel(ctx, t, dt);
     orrery.update(dt);
-    // le gros bouton attire l'œil quand la maquette est rentrée et que le vaisseau est au repos
-    ctx.attract = !orrery.state.open && !orrery.state.busy && travel.state.state === "home";
-    travel.update(dt);
-    head.update(t, dt, travel.state.thrust);
+    // l'éjection attire l'œil tant qu'on vole librement
+    ctx.attract = flight.state.state === "home";
+    flight.update(dt);
+    head.update(t, dt, flight.state.thrust);
+    pilot.update(dt);
     updateLights(ctx, dt);
     for (const h of Object.values(ctx.hands)) updateArm(h);
     director.update(dt);
@@ -236,7 +241,7 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
   ui.progress(1, "Prêt");
   raf = requestAnimationFrame(frame);
   window.__ready = true;
-  window.__dbg = { ctx, act, travel, director, orrery, boot: () => boot() };
+  window.__dbg = { ctx, act, flight, director, orrery, boot: () => boot() };
   /* l'allumage part quand l'écran de chargement s'est ouvert sur le cockpit (l'interface
      appelle boot) ; s'il ne l'a pas fait au bout de 6 s, il part de lui-même */
   let booted = false;
@@ -257,6 +262,7 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
       canvas.removeEventListener("click", onClick);
       removeEventListener("keydown", onKey);
       removeEventListener("resize", onResize);
+      pilot.dispose();
       renderer.dispose();
     },
   };

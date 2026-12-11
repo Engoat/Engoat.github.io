@@ -6,7 +6,7 @@ const COMMANDS: [string, string][] = [
   ["dossier", "Dossier"],
   ["contact", "Contact"],
   ["planetes", "Maquette des planètes : sortir ou rentrer"],
-  ...PROJECTS.map((p): [string, string] => ["engage_" + p.key, "Engager vers " + p.name]),
+  ...PROJECTS.map((p): [string, string] => ["target_" + p.key, "Viser " + p.name + " (puis piloter jusqu'à elle)"]),
   ["next", "Visite : phrase suivante"],
   ["lights", "Feux cabine"],
   ["eject", "Éjection : portfolio classique"],

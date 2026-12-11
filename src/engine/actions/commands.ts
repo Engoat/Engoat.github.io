@@ -1,7 +1,7 @@
 import type { Ctx } from "../types";
 import type { ProjectKey } from "../../content/profile";
 import type { Slip } from "./slip";
-import type { Travel } from "./travel";
+import type { Flight } from "./flight";
 import type { OrreryControl } from "./orrery";
 import { pressButton } from "./press";
 import { ease } from "../util/tween";
@@ -10,7 +10,7 @@ import { PLATE_GLOW } from "../world/cabin";
 /* Un clic pendant une animation n'est pas perdu : il attend son tour. Un second clic
    sur la commande déjà en cours (double-clic) est ignoré, sinon il déferait aussitôt
    ce qu'on vient de demander. */
-export function createCommands(ctx: Ctx, slip: Slip, travel: Travel, orrery: OrreryControl) {
+export function createCommands(ctx: Ctx, slip: Slip, flight: Flight, orrery: OrreryControl) {
   let busy = false, current: string | null = null, queued: string | null = null;
 
   function act(key: string) {
@@ -34,43 +34,53 @@ export function createCommands(ctx: Ctx, slip: Slip, travel: Travel, orrery: Orr
     await slip.tear();
   };
 
-  /** le gros bouton : sorti ou rentré, la maquette ; en visite, le retour au cockpit */
+  /** PLANÈTES : en vol, sort ou rentre la maquette (la carte du système) ; en orbite, on repart */
   async function planetes() {
     await pressButton(ctx, "planetes");
     const b = ctx.buttons["planetes"];
-    if (travel.state.state !== "home") {
+    if (flight.state.state === "there") {
       await tearOpenSlip();
-      await travel.engage(travel.state.target);
+      await flight.undock();
       return;
     }
+    if (flight.state.state !== "home") return;
     await tearOpenSlip();
     await orrery.toggle();
     if (!b.kind) b.on = orrery.state.open;
   }
 
-  /** aller vers un projet : on touche sa miniature sur la maquette (ou, sans maquette sortie, on y va directement) */
-  async function engage(target: ProjectKey) {
+  /** viser un projet : sa miniature sur la maquette, ou un clic sur la planète. On n'y va pas tout
+      seul : il faut piloter jusqu'à elle ; à portée, viser vaut se mettre en orbite */
+  async function target(key: ProjectKey) {
+    if (flight.state.state !== "home") return;
+    if (orrery.state.open) await pressButton(ctx, "mini_" + key);
+    if (flight.state.near === key) { await dock(key); return; }
+    flight.setTarget(key);
+  }
+
+  /** se mettre en orbite (seulement à portée), ou, en orbite, repartir */
+  async function dock(key: ProjectKey) {
     await tearOpenSlip();
-    if (travel.state.state === "home") {
-      ctx.detailPlanet(target);
-      if (orrery.state.open) await pressButton(ctx, "mini_" + target);
-      const b = ctx.buttons["planetes"];
-      if (!b.kind) b.on = false;
-      void orrery.close();
-      await travel.engage(target);
-    } else if (travel.state.state === "there") {
+    if (flight.state.state === "there") {
       await pressButton(ctx, "planetes");
-      await travel.engage(travel.state.target);
+      await flight.undock();
+      return;
     }
+    if (flight.state.state !== "home" || flight.state.near !== key) { flight.setTarget(key); return; }
+    const b = ctx.buttons["planetes"];
+    if (!b.kind) b.on = false;
+    void orrery.close();
+    await flight.dock(key);
   }
 
   function run(key: string) {
     return exclusive(key, async () => {
       if (key === "tear") { await tearOpenSlip(); return; }
       if (key === "planetes") { await planetes(); return; }
-      // « engage_nexus » : depuis le clavier, depuis le clic sur une miniature, ou au retour de la visite
-      if (key.startsWith("engage_")) { await engage(key.slice(7) as ProjectKey); return; }
-      if (key.startsWith("mini_")) { await engage(key.slice(5) as ProjectKey); return; }
+      // « target_nexus » vise ; « engage_nexus » met en orbite (à portée) ou ramène en vol (fin de visite)
+      if (key.startsWith("target_")) { await target(key.slice(7) as ProjectKey); return; }
+      if (key.startsWith("mini_")) { await target(key.slice(5) as ProjectKey); return; }
+      if (key.startsWith("engage_")) { await dock(key.slice(7) as ProjectKey); return; }
       await pressButton(ctx, key);
       if (key === "lights") {
         ctx.night.on = !ctx.night.on;

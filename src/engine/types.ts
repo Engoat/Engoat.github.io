@@ -60,11 +60,10 @@ export interface Planet {
   map: THREE.CanvasTexture; detail: THREE.CanvasTexture | null;
   /** place actuelle sur l'orbite (repère de l'espace), et arrêt pendant la visite */
   home: THREE.Vector3; frozen: boolean;
-  /** orbite autour du soleil : rayon, phase, vitesse angulaire */
-  orbitR: number; phase: number; omega: number;
-  /** à l'arrivée : position au centre du hublot, et rotation de l'extérieur qui l'y amène */
+  /** orbite autour du soleil : rayon, phase, inclinaison, vitesse angulaire */
+  orbitR: number; phase: number; inc: number; omega: number;
+  /** en orbite : position de la planète dans le repère de la cabine (au centre du hublot) */
   approach: THREE.Vector3;
-  qAlign: THREE.Quaternion; approachLocal: THREE.Vector3;
   radius: number;
 }
 
@@ -86,7 +85,10 @@ export interface Ctx {
   tex: TextureFactory;
   M: Materials;
 
+  /** l'extérieur : il se déplace et tourne à l'inverse du vaisseau */
   space: THREE.Group;
+  /** les étoiles, qui ne font que tourner avec le vaisseau */
+  sky: THREE.Group;
   /** toutes les planètes du ciel ; `planet(key)` en donne une */
   planets: Partial<Record<ProjectKey, Planet>>;
   planet(key: ProjectKey): Planet;
@@ -96,9 +98,11 @@ export interface Ctx {
   releasePlanet(key: ProjectKey): void;
   detailPlanet(key: ProjectKey): void;
   lightPlanet(key: ProjectKey): void;
-  /** le gros bouton cherche à attirer l'œil (maquette rentrée, vaisseau au repos) */
+  /** l'éjection cherche à attirer l'œil (en vol libre) */
   attract: boolean;
   attractLeds: THREE.MeshStandardMaterial[];
+  /** le capot rouge de l'éjection, qui pulse */
+  ejectGlow?: THREE.MeshPhysicalMaterial;
   /** éclairage propre de l'interrupteur FEUX CABINE et de l'éjection, pour les trouver dans le noir */
   switchGlow: { labels: THREE.MeshStandardMaterial[]; leds: THREE.MeshStandardMaterial[] };
 
@@ -122,5 +126,9 @@ export interface Ctx {
 
   hands: { right: Hand; left: Hand };
   camTarget: CameraTarget;
+  /** le regard du pilote (clic glissé), en radians par rapport à la cible de la caméra */
+  look: { yaw: number; pitch: number };
+  /** le manche et la manette des gaz, qui bougent avec les commandes */
+  controls?: { stick: THREE.Group; throttle: THREE.Group };
   camHome: { pos: THREE.Vector3; look: THREE.Vector3 };
 }
