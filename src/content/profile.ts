@@ -7,7 +7,7 @@ export const EMAIL = "enzoprog25@gmail.com";
 
 export const PERSON = {
   name: "Enzo Dylan",
-  lead: "Élève ingénieur en informatique, 4e année.",
+  lead: "Élève ingénieur en informatique, 5e année.",
   place: "Cameroun",
   profile: "Je construis des outils qui montrent un calcul pendant qu'il se fait.",
 };
