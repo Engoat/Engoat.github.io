@@ -11,19 +11,31 @@ import { PLATE_GLOW } from "../world/cabin";
    sur la commande déjà en cours (double-clic) est ignoré, sinon il déferait aussitôt
    ce qu'on vient de demander. */
 export function createCommands(ctx: Ctx, slip: Slip, flight: Flight, orrery: OrreryControl) {
-  let busy = false, current: string | null = null, queued: string | null = null;
+  let busy = false,
+    current: string | null = null,
+    queued: string | null = null;
 
   function act(key: string) {
-    if (busy) { if (key !== current) queued = key; return; }
+    if (busy) {
+      if (key !== current) queued = key;
+      return;
+    }
     void run(key);
   }
 
   async function exclusive(key: string, job: () => Promise<void>) {
-    busy = true; current = key;
-    try { await job(); }
-    finally {
-      busy = false; current = null;
-      if (queued) { const k = queued; queued = null; void run(k); }
+    busy = true;
+    current = key;
+    try {
+      await job();
+    } finally {
+      busy = false;
+      current = null;
+      if (queued) {
+        const k = queued;
+        queued = null;
+        void run(k);
+      }
     }
   }
 
@@ -54,8 +66,14 @@ export function createCommands(ctx: Ctx, slip: Slip, flight: Flight, orrery: Orr
   async function target(key: ProjectKey) {
     if (flight.state.state !== "home") return;
     if (orrery.state.open) await pressButton(ctx, "mini_" + key);
-    if (flight.state.near === key) { await dock(key); return; }
-    if (flight.state.target === key) { flight.engage(key); return; }
+    if (flight.state.near === key) {
+      await dock(key);
+      return;
+    }
+    if (flight.state.target === key) {
+      flight.engage(key);
+      return;
+    }
     flight.setTarget(key);
   }
 
@@ -68,7 +86,10 @@ export function createCommands(ctx: Ctx, slip: Slip, flight: Flight, orrery: Orr
       return;
     }
     if (flight.state.state !== "home") return;
-    if (flight.state.near !== key) { flight.engage(key); return; }
+    if (flight.state.near !== key) {
+      flight.engage(key);
+      return;
+    }
     const b = ctx.buttons["planetes"];
     if (!b.kind) b.on = false;
     void orrery.close();
@@ -77,12 +98,27 @@ export function createCommands(ctx: Ctx, slip: Slip, flight: Flight, orrery: Orr
 
   function run(key: string) {
     return exclusive(key, async () => {
-      if (key === "tear") { await tearOpenSlip(); return; }
-      if (key === "planetes") { await planetes(); return; }
+      if (key === "tear") {
+        await tearOpenSlip();
+        return;
+      }
+      if (key === "planetes") {
+        await planetes();
+        return;
+      }
       // « target_nexus » vise ; « engage_nexus » met en orbite (à portée) ou ramène en vol (fin de visite)
-      if (key.startsWith("target_")) { await target(key.slice(7) as ProjectKey); return; }
-      if (key.startsWith("mini_")) { await target(key.slice(5) as ProjectKey); return; }
-      if (key.startsWith("engage_")) { await dock(key.slice(7) as ProjectKey); return; }
+      if (key.startsWith("target_")) {
+        await target(key.slice(7) as ProjectKey);
+        return;
+      }
+      if (key.startsWith("mini_")) {
+        await target(key.slice(5) as ProjectKey);
+        return;
+      }
+      if (key.startsWith("engage_")) {
+        await dock(key.slice(7) as ProjectKey);
+        return;
+      }
       await pressButton(ctx, key);
       if (key === "lights") {
         ctx.night.on = !ctx.night.on;
@@ -112,15 +148,33 @@ export function createCommands(ctx: Ctx, slip: Slip, flight: Flight, orrery: Orr
       await anim.wait(0.6);
       await pressButton(ctx, "lights");
       power.k = 1;
-      for (const [d, v] of [[0.05, 0.7], [0.07, 0], [0.05, 0.9], [0.12, 0.15], [0.06, 1], [0.05, 0.4], [0.35, 1]]) {
-        power.dome = v; await anim.wait(d);
+      for (const [d, v] of [
+        [0.05, 0.7],
+        [0.07, 0],
+        [0.05, 0.9],
+        [0.12, 0.15],
+        [0.06, 1],
+        [0.05, 0.4],
+        [0.35, 1],
+      ]) {
+        power.dome = v;
+        await anim.wait(d);
       }
-      for (const k of LAMP_TEST) { power.lamp = k; await anim.wait(0.09); }
+      for (const k of LAMP_TEST) {
+        power.lamp = k;
+        await anim.wait(0.09);
+      }
       power.lamp = null;
-      await anim.tween(1.2, (k) => { power.test = Math.sin(Math.PI * ease(k)); });
+      await anim.tween(1.2, (k) => {
+        power.test = Math.sin(Math.PI * ease(k));
+      });
       power.test = 0;
-      await anim.tween(0.35, (k) => { ctx.plateMat.emissiveIntensity = PLATE_GLOW * 2.2 * ease(k); });
-      await anim.tween(0.8, (k) => { ctx.plateMat.emissiveIntensity = PLATE_GLOW * (2.2 - 1.2 * ease(k)); });
+      await anim.tween(0.35, (k) => {
+        ctx.plateMat.emissiveIntensity = PLATE_GLOW * 2.2 * ease(k);
+      });
+      await anim.tween(0.8, (k) => {
+        ctx.plateMat.emissiveIntensity = PLATE_GLOW * (2.2 - 1.2 * ease(k));
+      });
     });
   }
 
@@ -129,8 +183,11 @@ export function createCommands(ctx: Ctx, slip: Slip, flight: Flight, orrery: Orr
     const b = ctx.buttons.eject;
     if (b.kind !== "guard" || !b.hinge) return;
     b.lever.rotation.x = 0.5;
-    const hinge = b.hinge, h0 = hinge.rotation.x;
-    void ctx.anim.tween(0.3, (k) => { hinge.rotation.x = h0 * (1 - ease(k)); });
+    const hinge = b.hinge,
+      h0 = hinge.rotation.x;
+    void ctx.anim.tween(0.3, (k) => {
+      hinge.rotation.x = h0 * (1 - ease(k));
+    });
   }
 
   return { act, boot, siteClosed };

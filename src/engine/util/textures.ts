@@ -9,7 +9,8 @@ export class TextureFactory {
 
   canvas(w: number, h: number, draw: Draw, srgb = true): THREE.CanvasTexture {
     const c = document.createElement("canvas");
-    c.width = w; c.height = h;
+    c.width = w;
+    c.height = h;
     /* dessin sur le processeur (willReadFrequently) : un canevas accéléré remet son
        dessin à plus tard, au processus graphique, qui figeait alors tout l'affichage */
     const g = c.getContext("2d", { willReadFrequently: true })!;
@@ -21,13 +22,21 @@ export class TextureFactory {
   }
 
   /** plaque gravée : texte clair sur fond sombre, en Barlow Condensed */
-  placard(text: string, w: number, h: number, { size = 0.7, color = "#ece6d4", bg = "#141414", weight = 600 } = {}) {
-    const pxH = 96, pxW = Math.round(pxH * w / h);
+  placard(
+    text: string,
+    w: number,
+    h: number,
+    { size = 0.7, color = "#ece6d4", bg = "#141414", weight = 600 } = {},
+  ) {
+    const pxH = 96,
+      pxW = Math.round((pxH * w) / h);
     const tex = this.canvas(pxW, pxH, (g) => {
-      g.fillStyle = bg; g.fillRect(0, 0, pxW, pxH);
+      g.fillStyle = bg;
+      g.fillRect(0, 0, pxW, pxH);
       g.fillStyle = color;
       g.font = `${weight} ${Math.round(pxH * size)}px "Barlow Condensed"`;
-      g.textAlign = "center"; g.textBaseline = "middle";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
       g.letterSpacing = `${Math.round(pxH * 0.06)}px`;
       g.fillText(text, pxW / 2, pxH / 2 + pxH * 0.04);
     });
@@ -35,14 +44,18 @@ export class TextureFactory {
   }
 }
 
-export const mat = (color: THREE.ColorRepresentation, roughness = 0.7, metalness = 0, extra: THREE.MeshStandardMaterialParameters = {}) =>
-  new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
+export const mat = (
+  color: THREE.ColorRepresentation,
+  roughness = 0.7,
+  metalness = 0,
+  extra: THREE.MeshStandardMaterialParameters = {},
+) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
 
 /* la palette de la cabine, partagée par toutes les pièces ; chaque matériau porte son
    nom, qui sert à le retrouver après le passage dans Blender (matières usées) */
 export const createMaterials = () => {
   const M = {
-    paint: mat(0x6a918b, 0.6),            // gris-turquoise des capsules Soyouz
+    paint: mat(0x6a918b, 0.6), // gris-turquoise des capsules Soyouz
     paintDark: mat(0x4c6d69, 0.66),
     frame: mat(0x2f3336, 0.5, 0.4),
     bezel: mat(0x131313, 0.42, 0.25),

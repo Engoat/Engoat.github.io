@@ -42,11 +42,13 @@ export function ClassicSite({ open, onClose, closeLabel }: Props) {
   useEffect(() => {
     if (open) {
       setMounted(true);
-      const id = requestAnimationFrame(() => requestAnimationFrame(() => {
-        setVisible(true);
-        if (page.current) page.current.scrollTop = 0;
-        title.current?.focus({ preventScroll: true });
-      }));
+      const id = requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          setVisible(true);
+          if (page.current) page.current.scrollTop = 0;
+          title.current?.focus({ preventScroll: true });
+        }),
+      );
       return () => cancelAnimationFrame(id);
     }
     setVisible(false);
@@ -57,7 +59,9 @@ export function ClassicSite({ open, onClose, closeLabel }: Props) {
   // Échap ramène au cockpit
   useEffect(() => {
     if (!open || !onClose) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
   }, [open, onClose]);
@@ -77,37 +81,67 @@ export function ClassicSite({ open, onClose, closeLabel }: Props) {
           <span>{PERSON.name}</span>
         </a>
         <nav className="site__nav" aria-label="Sections">
-          <a href="#projets" onClick={go("projets")}>Projets</a>
-          <a href="#competences" onClick={go("competences")}>Compétences</a>
-          <a href="#contact" onClick={go("contact")}>Contact</a>
+          <a href="#projets" onClick={go("projets")}>
+            Projets
+          </a>
+          <a href="#competences" onClick={go("competences")}>
+            Compétences
+          </a>
+          <a href="#contact" onClick={go("contact")}>
+            Contact
+          </a>
         </nav>
-        {onClose && <button type="button" className="site__cockpit" onClick={onClose}>{closeLabel}</button>}
+        {onClose && (
+          <button type="button" className="site__cockpit" onClick={onClose}>
+            {closeLabel}
+          </button>
+        )}
       </header>
 
       <section id="haut" className="site__hero" aria-labelledby="site-title">
         <div className="site__hero-text">
           <p className="site__kicker site__kicker--light">Portfolio</p>
-          <h1 id="site-title" ref={title} tabIndex={-1}>{PERSON.name}</h1>
-          <p className="site__lead">{PERSON.lead} {PERSON.place}.</p>
+          <h1 id="site-title" ref={title} tabIndex={-1}>
+            {PERSON.name}
+          </h1>
+          <p className="site__lead">
+            {PERSON.lead} {PERSON.place}.
+          </p>
           <p className="site__profile">{PERSON.profile}</p>
           <p className="site__actions">
-            <a className="site__btn site__btn--white" href="#projets" onClick={go("projets")}>Voir les projets</a>
-            <a className="site__btn site__btn--line" href={GITHUB}>GitHub</a>
-            <a className="site__btn site__btn--line" href={LINKEDIN}>LinkedIn</a>
+            <a className="site__btn site__btn--white" href="#projets" onClick={go("projets")}>
+              Voir les projets
+            </a>
+            <a className="site__btn site__btn--line" href={GITHUB}>
+              GitHub
+            </a>
+            <a className="site__btn site__btn--line" href={LINKEDIN}>
+              LinkedIn
+            </a>
           </p>
         </div>
         <Orbit className="site__hero-logo" />
       </section>
 
       <section id="projets" className="site__section" aria-labelledby="site-projets">
-        <h2 id="site-projets" className="site__kicker">Projets</h2>
+        <h2 id="site-projets" className="site__kicker">
+          Projets
+        </h2>
         {PROJECTS.map((p) => (
-          <article key={p.key} className="site__project" style={{ "--brand": p.color } as React.CSSProperties}>
+          <article
+            key={p.key}
+            className="site__project"
+            style={{ "--brand": p.color } as React.CSSProperties}
+          >
             <header className="site__project-head">
-              {p.icon && <img src={`${BASE}assets/projects/${p.key}-icone.svg`} alt="" width="44" height="44" />}
+              {p.icon && (
+                <img src={`${BASE}assets/projects/${p.key}-icone.svg`} alt="" width="44" height="44" />
+              )}
               <h3>{p.name}</h3>
               <ul className="site__stack" aria-label="Technologies">
-                {p.stack.map((s) => <li key={s}>{s}</li>)}
+                {p.stack.map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
               </ul>
             </header>
             <figure className="site__shot">
@@ -115,18 +149,30 @@ export function ClassicSite({ open, onClose, closeLabel }: Props) {
                 src={`${BASE}assets/projects/${p.shot.src}.webp`}
                 srcSet={`${BASE}assets/projects/${p.shot.src}-680.webp 680w, ${BASE}assets/projects/${p.shot.src}.webp 1360w`}
                 sizes="(max-width: 1100px) 100vw, 1040px"
-                width="1360" height="540" loading="lazy" alt={p.shot.alt} />
+                width="1360"
+                height="540"
+                loading="lazy"
+                alt={p.shot.alt}
+              />
             </figure>
             <div className="site__project-body">
               <p>{p.text}</p>
-              <a className="site__repo" href={p.repo}>Code : {bare(p.repo)}</a>
+              <a className="site__repo" href={p.repo}>
+                Code : {bare(p.repo)}
+              </a>
             </div>
           </article>
         ))}
       </section>
 
-      <section id="competences" className="site__section site__section--tint" aria-labelledby="site-competences">
-        <h2 id="site-competences" className="site__kicker">Compétences</h2>
+      <section
+        id="competences"
+        className="site__section site__section--tint"
+        aria-labelledby="site-competences"
+      >
+        <h2 id="site-competences" className="site__kicker">
+          Compétences
+        </h2>
         <ul className="site__skills">
           {SKILLS.map((s) => (
             <li key={s.key}>
@@ -138,11 +184,23 @@ export function ClassicSite({ open, onClose, closeLabel }: Props) {
       </section>
 
       <section id="contact" className="site__contact" aria-labelledby="site-contact">
-        <h2 id="site-contact" className="site__kicker site__kicker--light">Contact</h2>
-        <a className="site__mail" href={`mailto:${EMAIL}`}>{EMAIL}</a>
-        <p><a href={GITHUB}>{bare(GITHUB)}</a></p>
-        <p><a href={LINKEDIN}>LinkedIn</a></p>
-        {onClose && <button type="button" className="site__btn site__btn--white" onClick={onClose}>{closeLabel}</button>}
+        <h2 id="site-contact" className="site__kicker site__kicker--light">
+          Contact
+        </h2>
+        <a className="site__mail" href={`mailto:${EMAIL}`}>
+          {EMAIL}
+        </a>
+        <p>
+          <a href={GITHUB}>{bare(GITHUB)}</a>
+        </p>
+        <p>
+          <a href={LINKEDIN}>LinkedIn</a>
+        </p>
+        {onClose && (
+          <button type="button" className="site__btn site__btn--white" onClick={onClose}>
+            {closeLabel}
+          </button>
+        )}
       </section>
     </div>
   );

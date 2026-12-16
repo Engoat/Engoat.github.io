@@ -29,23 +29,35 @@ export function App() {
     if (!want3d) return;
     let cancelled = false;
     import("./engine")
-      .then(({ createCockpit }) => createCockpit(canvasRef.current!, {
-        setCaption,
-        openSite: () => setSiteOpen(true),
-        announce: setVoice,
-        progress: (k, step) => setLoad({ k, step }),
-      }))
+      .then(({ createCockpit }) =>
+        createCockpit(canvasRef.current!, {
+          setCaption,
+          openSite: () => setSiteOpen(true),
+          announce: setVoice,
+          progress: (k, step) => setLoad({ k, step }),
+        }),
+      )
       .then((c) => {
-        if (cancelled) { c.dispose(); return; }
+        if (cancelled) {
+          c.dispose();
+          return;
+        }
         cockpit.current = c;
         setReady(true);
       })
       .catch((e: unknown) => {
         // sans WebGL (ou en cas d'erreur), le portfolio classique reste accessible
         console.error(e);
-        if (!cancelled) { setFailed(true); setSiteOpen(true); }
+        if (!cancelled) {
+          setFailed(true);
+          setSiteOpen(true);
+        }
       });
-    return () => { cancelled = true; cockpit.current?.dispose(); cockpit.current = null; };
+    return () => {
+      cancelled = true;
+      cockpit.current?.dispose();
+      cockpit.current = null;
+    };
   }, [want3d]);
 
   // l'adresse suit la page affichée : #classique se partage tel quel
@@ -55,7 +67,10 @@ export function App() {
   }, [siteOpen]);
 
   const act = useCallback((key: string) => {
-    if (key === "eject" && !cockpit.current) { setSiteOpen(true); return; }
+    if (key === "eject" && !cockpit.current) {
+      setSiteOpen(true);
+      return;
+    }
     cockpit.current?.act(key);
   }, []);
 
@@ -70,14 +85,31 @@ export function App() {
 
   return (
     <>
-      <canvas ref={canvasRef} className="cockpit" aria-label="Cockpit du vaisseau, vu depuis le siège du pilote" />
-      {want3d && <Loading progress={load.k} step={load.step} done={ready} failed={failed}
-        onClassic={() => setSiteOpen(true)} onOpened={opened} />}
+      <canvas
+        ref={canvasRef}
+        className="cockpit"
+        aria-label="Cockpit du vaisseau, vu depuis le siège du pilote"
+      />
+      {want3d && (
+        <Loading
+          progress={load.k}
+          step={load.step}
+          done={ready}
+          failed={failed}
+          onClassic={() => setSiteOpen(true)}
+          onOpened={opened}
+        />
+      )}
       <KeyboardNav onAct={act} />
       <CaptionBar items={caption} />
-      <ClassicSite open={siteOpen} onClose={failed ? undefined : closeSite}
-        closeLabel={want3d ? "Retour au cockpit" : "Entrer dans le cockpit"} />
-      <p className="sr" aria-live="polite">{voice}</p>
+      <ClassicSite
+        open={siteOpen}
+        onClose={failed ? undefined : closeSite}
+        closeLabel={want3d ? "Retour au cockpit" : "Entrer dans le cockpit"}
+      />
+      <p className="sr" aria-live="polite">
+        {voice}
+      </p>
     </>
   );
 }

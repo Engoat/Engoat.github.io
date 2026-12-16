@@ -14,23 +14,61 @@ export const PERSON = {
 };
 
 export type SkillKey = "claude" | "python" | "sql" | "ml" | "web" | "java";
-export interface Skill { key: SkillKey; title: string; text: string }
+export interface Skill {
+  key: SkillKey;
+  title: string;
+  text: string;
+}
 
 export const SKILLS: Skill[] = [
-  { key: "claude", title: "Claude", text: "Claude est mon binôme de développement : Claude Code pour écrire et relire du code, l'API Claude dans mes applications. Ce cockpit a été construit avec lui." },
-  { key: "python", title: "Python", text: "Back-end et données : API web avec FastAPI, analyse avec pandas, pipelines de collecte et de nettoyage." },
-  { key: "sql", title: "SQL", text: "PostgreSQL pour les applications, DuckDB pour l'analyse : Crible fait tourner DuckDB dans le navigateur. Jointures, agrégations, conception de schémas." },
-  { key: "ml", title: "Machine learning", text: "Apprentissage supervisé avec scikit-learn : régression, classification, validation croisée, choix des métriques." },
-  { key: "web", title: "TypeScript · React", text: "Interfaces en React et TypeScript, construites avec Vite. Nexus, Crible, Mercato et ce portfolio en sont des exemples." },
-  { key: "java", title: "Java", text: "Back-end en Java 21 avec Spring Boot 3 : API REST, extraction de texte depuis des fichiers Word et PDF." },
+  {
+    key: "claude",
+    title: "Claude",
+    text: "Claude est mon binôme de développement : Claude Code pour écrire et relire du code, l'API Claude dans mes applications. Ce cockpit a été construit avec lui.",
+  },
+  {
+    key: "python",
+    title: "Python",
+    text: "Back-end et données : API web avec FastAPI, analyse avec pandas, pipelines de collecte et de nettoyage.",
+  },
+  {
+    key: "sql",
+    title: "SQL",
+    text: "PostgreSQL pour les applications, DuckDB pour l'analyse : Crible fait tourner DuckDB dans le navigateur. Jointures, agrégations, conception de schémas.",
+  },
+  {
+    key: "ml",
+    title: "Machine learning",
+    text: "Apprentissage supervisé avec scikit-learn : régression, classification, validation croisée, choix des métriques.",
+  },
+  {
+    key: "web",
+    title: "TypeScript · React",
+    text: "Interfaces en React et TypeScript, construites avec Vite. Nexus, Crible, Mercato et ce portfolio en sont des exemples.",
+  },
+  {
+    key: "java",
+    title: "Java",
+    text: "Back-end en Java 21 avec Spring Boot 3 : API REST, extraction de texte depuis des fichiers Word et PDF.",
+  },
 ];
 
 /* lignes courtes pour le ruban du dossier */
-export const SKILL_LINES = ["TypeScript · React · Vite", "Python · FastAPI · pandas", "Java · Spring Boot", "SQL · PostgreSQL", "Git"];
+export const SKILL_LINES = [
+  "TypeScript · React · Vite",
+  "Python · FastAPI · pandas",
+  "Java · Spring Boot",
+  "SQL · PostgreSQL",
+  "Git",
+];
 
 export type ProjectKey = "nexus" | "crible" | "enzball" | "footpoloy";
 export interface Project {
-  key: ProjectKey; name: string; text: string; slip: string; repo: string;
+  key: ProjectKey;
+  name: string;
+  text: string;
+  slip: string;
+  repo: string;
   /** bibliothèques réellement utilisées (package.json du projet) */
   stack: string[];
   /** couleur signature de la marque du projet */
@@ -51,7 +89,10 @@ export const PROJECTS: Project[] = [
     stack: ["TypeScript", "React", "Vite"],
     color: "#6b2bd9",
     icon: true,
-    shot: { src: "nexus", alt: "Nexus : l'algorithme de Dijkstra en cours sur un graphe de cinq sommets, étape 7 sur 22, avec les invariants vérifiés à cette étape." },
+    shot: {
+      src: "nexus",
+      alt: "Nexus : l'algorithme de Dijkstra en cours sur un graphe de cinq sommets, étape 7 sur 22, avec les invariants vérifiés à cette étape.",
+    },
   },
   {
     key: "crible",
@@ -62,7 +103,10 @@ export const PROJECTS: Project[] = [
     stack: ["TypeScript", "React", "Vite", "DuckDB-WASM", "SheetJS"],
     color: "#e8432a",
     icon: true,
-    shot: { src: "crible", alt: "Crible : tableau de bord sur titanic.csv (891 lignes) ; la règle « Age ≥ 0 et ≤ 60 » échoue sur 22 lignes, listées en dessous." },
+    shot: {
+      src: "crible",
+      alt: "Crible : tableau de bord sur titanic.csv (891 lignes) ; la règle « Age ≥ 0 et ≤ 60 » échoue sur 22 lignes, listées en dessous.",
+    },
   },
   {
     key: "enzball",
@@ -73,7 +117,10 @@ export const PROJECTS: Project[] = [
     stack: ["Python", "pandas", "Polars", "DuckDB", "FastAPI", "React", "TypeScript"],
     color: "#0c33ff",
     icon: false,
-    shot: { src: "enzball", alt: "Enzball : prévisions de la journée 15 de Premier League, avec pour chaque match les buts attendus, les probabilités de victoire, de nul et de défaite, et les scores les plus probables." },
+    shot: {
+      src: "enzball",
+      alt: "Enzball : prévisions de la journée 15 de Premier League, avec pour chaque match les buts attendus, les probabilités de victoire, de nul et de défaite, et les scores les plus probables.",
+    },
   },
   {
     key: "footpoloy",
@@ -84,7 +131,10 @@ export const PROJECTS: Project[] = [
     stack: ["TypeScript", "React", "Vite", "Tailwind CSS", "Vitest"],
     color: "#0b3d2e",
     icon: false,
-    shot: { src: "footpoloy", alt: "Mercato : partie à trois joueurs, le plateau en album de vignettes, les clubs achetés collés à leur place, les paquets de cartes et les dés au centre." },
+    shot: {
+      src: "footpoloy",
+      alt: "Mercato : partie à trois joueurs, le plateau en album de vignettes, les clubs achetés collés à leur place, les paquets de cartes et les dés au centre.",
+    },
   },
 ];
 

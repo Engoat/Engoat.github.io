@@ -28,8 +28,9 @@ function wearable(ctx: Ctx) {
 export async function exportWearable(ctx: Ctx) {
   const { GLTFExporter } = await import("three/addons/exporters/GLTFExporter.js");
   const root = new THREE.Scene();
-  for (const m of wearable(ctx)) root.add(new THREE.Mesh(m.geometry.clone().applyMatrix4(m.matrixWorld), m.material));
-  const buf = await new GLTFExporter().parseAsync(root, { binary: true }) as ArrayBuffer;
+  for (const m of wearable(ctx))
+    root.add(new THREE.Mesh(m.geometry.clone().applyMatrix4(m.matrixWorld), m.material));
+  const buf = (await new GLTFExporter().parseAsync(root, { binary: true })) as ArrayBuffer;
   let s = "";
   const b = new Uint8Array(buf);
   for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
@@ -41,21 +42,33 @@ export async function applyWear(ctx: Ctx) {
   const base = import.meta.env.BASE_URL + "assets/wear/";
   /* les images (2048 px) sont décodées hors du fil principal (ImageBitmap) ; sinon le
      décodage se fait à l'envoi vers la carte graphique, un quart de seconde par image */
-  const load = (url: string): Promise<THREE.Texture> => typeof createImageBitmap === "function"
-    ? new THREE.ImageBitmapLoader().setOptions({ imageOrientation: "none", premultiplyAlpha: "none", colorSpaceConversion: "none" })
-      .loadAsync(url).then((bmp) => { const t = new THREE.Texture(bmp); t.needsUpdate = true; return t; })
-    : new THREE.TextureLoader().loadAsync(url);
-  const texture = (name: string, srgb: boolean) => load(base + name).then((t) => {
-    t.flipY = false; t.channel = 1; t.name = name;
-    t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-    t.anisotropy = ctx.renderer.capabilities.getMaxAnisotropy();
-    return t;
-  });
+  const load = (url: string): Promise<THREE.Texture> =>
+    typeof createImageBitmap === "function"
+      ? new THREE.ImageBitmapLoader()
+          .setOptions({ imageOrientation: "none", premultiplyAlpha: "none", colorSpaceConversion: "none" })
+          .loadAsync(url)
+          .then((bmp) => {
+            const t = new THREE.Texture(bmp);
+            t.needsUpdate = true;
+            return t;
+          })
+      : new THREE.TextureLoader().loadAsync(url);
+  const texture = (name: string, srgb: boolean) =>
+    load(base + name).then((t) => {
+      t.flipY = false;
+      t.channel = 1;
+      t.name = name;
+      t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      t.anisotropy = ctx.renderer.capabilities.getMaxAnisotropy();
+      return t;
+    });
   let gltf, color, rough, ao;
   try {
     [gltf, color, rough, ao] = await Promise.all([
       new GLTFLoader().loadAsync(base + "cockpit.glb"),
-      texture("color.webp", true), texture("roughness.webp", false), texture("ao.webp", false),
+      texture("color.webp", true),
+      texture("roughness.webp", false),
+      texture("ao.webp", false),
     ]);
   } catch {
     return false;

@@ -8,10 +8,15 @@ import { EMAIL, GITHUB, LINKEDIN, PERSON, PROJECTS, bare } from "../../content/p
    "# " titre, "! " gras, "## " rubrique, "> " renvoi, "--" filet, "" blanc. */
 const SLIPS: Record<string, string[]> = {
   dossier: [
-    "# DOSSIER PILOTE", "--",
+    "# DOSSIER PILOTE",
+    "--",
     "! " + PERSON.name.toUpperCase(),
-    PERSON.lead, PERSON.place + ".", "",
-    "## PROFIL", PERSON.profile, "",
+    PERSON.lead,
+    PERSON.place + ".",
+    "",
+    "## PROFIL",
+    PERSON.profile,
+    "",
     "## PROJETS",
     ...PROJECTS.flatMap((p) => ["! " + p.name.toUpperCase(), p.slip, `> code : ${bare(p.repo)}`, ""]),
     "> Bouton PLANÈTES : la maquette",
@@ -22,12 +27,15 @@ const SLIPS: Record<string, string[]> = {
     "> Contact : bouton CONTACT",
   ],
   contact: [
-    "# CONTACT", "--",
+    "# CONTACT",
+    "--",
     "! " + PERSON.name.toUpperCase(),
-    "Un message, une question :", "",
+    "Un message, une question :",
+    "",
     "! " + EMAIL,
     "! " + bare(GITHUB),
-    "! LinkedIn : enzo-lowe", "--",
+    "! LinkedIn : enzo-lowe",
+    "--",
     "> Adresse et lien en bas",
     "> de l'écran.",
   ],
@@ -42,7 +50,8 @@ export function createSlip(ctx: Ctx) {
   // le haut du ruban passe derrière la boule du globe : quand on le lit, rien ne doit le masquer
   material.depthTest = false;
   const mesh = new THREE.Mesh(geo, material);
-  mesh.castShadow = true; mesh.receiveShadow = true;
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
   mesh.visible = false;
   mesh.renderOrder = 10;
   ctx.printer.add(mesh);
@@ -53,40 +62,77 @@ export function createSlip(ctx: Ctx) {
     const W = Math.round(SLIP.w * SLIP.pxPerM);
     const H0 = 3000;
     const c = document.createElement("canvas");
-    c.width = W; c.height = H0;
+    c.width = W;
+    c.height = H0;
     const g = c.getContext("2d")!;
-    g.fillStyle = "#f4f0e6"; g.fillRect(0, 0, W, H0);
-    g.fillStyle = "rgba(0,0,0,.045)"; for (let yy = 0; yy < H0; yy += 6) g.fillRect(0, yy, W, 1);
+    g.fillStyle = "#f4f0e6";
+    g.fillRect(0, 0, W, H0);
+    g.fillStyle = "rgba(0,0,0,.045)";
+    for (let yy = 0; yy < H0; yy += 6) g.fillRect(0, yy, W, 1);
     g.textBaseline = "top";
     let y = 46;
     for (const l of lines) {
-      if (l === "--") { g.fillStyle = "#8a8474"; g.fillRect(28, y + 4, W - 56, 2); y += 30; continue; }
-      if (l === "") { y += 22; continue; }
-      const kind = l.startsWith("## ") ? "sec" : l.startsWith("# ") ? "h" : l.startsWith("! ") ? "b" : l.startsWith("> ") ? "ref" : "p";
+      if (l === "--") {
+        g.fillStyle = "#8a8474";
+        g.fillRect(28, y + 4, W - 56, 2);
+        y += 30;
+        continue;
+      }
+      if (l === "") {
+        y += 22;
+        continue;
+      }
+      const kind = l.startsWith("## ")
+        ? "sec"
+        : l.startsWith("# ")
+          ? "h"
+          : l.startsWith("! ")
+            ? "b"
+            : l.startsWith("> ")
+              ? "ref"
+              : "p";
       const text = kind === "p" ? l : l.slice(kind === "sec" ? 3 : 2);
       g.letterSpacing = "0px";
-      if (kind === "h") { g.font = '600 46px "IBM Plex Mono"'; g.fillStyle = "#111"; }
-      else if (kind === "b") { g.font = '600 36px "IBM Plex Mono"'; g.fillStyle = "#111"; }
-      else if (kind === "sec") { g.font = '600 26px "IBM Plex Mono"'; g.fillStyle = "#c62b22"; g.letterSpacing = "5px"; }
-      else if (kind === "ref") { g.font = '500 28px "IBM Plex Mono"'; g.fillStyle = "#1b3a6b"; }
-      else { g.font = '500 31px "IBM Plex Mono"'; g.fillStyle = "#26241f"; }
+      if (kind === "h") {
+        g.font = '600 46px "IBM Plex Mono"';
+        g.fillStyle = "#111";
+      } else if (kind === "b") {
+        g.font = '600 36px "IBM Plex Mono"';
+        g.fillStyle = "#111";
+      } else if (kind === "sec") {
+        g.font = '600 26px "IBM Plex Mono"';
+        g.fillStyle = "#c62b22";
+        g.letterSpacing = "5px";
+      } else if (kind === "ref") {
+        g.font = '500 28px "IBM Plex Mono"';
+        g.fillStyle = "#1b3a6b";
+      } else {
+        g.font = '500 31px "IBM Plex Mono"';
+        g.fillStyle = "#26241f";
+      }
       // coupe automatique à la largeur du ruban
       const step = { h: 66, b: 48, sec: 44, ref: 42, p: 43 }[kind];
       let line = "";
       for (const w of text.split(" ")) {
         const t = line ? line + " " + w : w;
-        if (g.measureText(t).width > W - 56 && line) { g.fillText(line, 28, y); y += step; line = w; }
-        else line = t;
+        if (g.measureText(t).width > W - 56 && line) {
+          g.fillText(line, 28, y);
+          y += step;
+          line = w;
+        } else line = t;
       }
       g.fillText(line, 28, y);
       y += step;
     }
     y += 40;
-    g.fillStyle = "#8a8474"; g.font = '500 22px "IBM Plex Mono"'; g.letterSpacing = "2px";
+    g.fillStyle = "#8a8474";
+    g.font = '500 22px "IBM Plex Mono"';
+    g.letterSpacing = "2px";
     g.fillText("ENZ-01 · IMPRIMANTE DE BORD", 28, y);
     const H = y + 60;
     const out = document.createElement("canvas");
-    out.width = W; out.height = H;
+    out.width = W;
+    out.height = H;
     out.getContext("2d")!.drawImage(c, 0, 0);
     const tex = new THREE.CanvasTexture(out);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -97,11 +143,16 @@ export function createSlip(ctx: Ctx) {
   // point du ruban à la distance s de la fente, dans le repère de l'imprimante
   function slipPoint(s: number, out = new THREE.Vector3()) {
     const a = SLIP.tilt + s / SLIP.R;
-    return out.set(0, SLOT.y + SLIP.R * (Math.sin(a) - Math.sin(SLIP.tilt)), SLOT.z - SLIP.R * (Math.cos(SLIP.tilt) - Math.cos(a)));
+    return out.set(
+      0,
+      SLOT.y + SLIP.R * (Math.sin(a) - Math.sin(SLIP.tilt)),
+      SLOT.z - SLIP.R * (Math.cos(SLIP.tilt) - Math.cos(a)),
+    );
   }
   const _sp = new THREE.Vector3();
   function shape(len: number) {
-    const pos = geo.attributes.position, uv = geo.attributes.uv;
+    const pos = geo.attributes.position,
+      uv = geo.attributes.uv;
     const rows = 81;
     for (let r = 0; r < rows; r++) {
       // le texte du haut sort en premier : la pointe du ruban porte le titre
@@ -114,7 +165,8 @@ export function createSlip(ctx: Ctx) {
         uv.setXY(i, c, v);
       }
     }
-    pos.needsUpdate = true; uv.needsUpdate = true;
+    pos.needsUpdate = true;
+    uv.needsUpdate = true;
     geo.computeVertexNormals();
     geo.computeBoundingSphere();
   }
@@ -126,7 +178,8 @@ export function createSlip(ctx: Ctx) {
     const center = ctx.printer.localToWorld(slipPoint(len / 2));
     const a = SLIP.tilt + len / 2 / SLIP.R;
     const n = new THREE.Vector3(0, Math.sin(a), Math.cos(a));
-    const fov = 52, half = Math.tan(THREE.MathUtils.degToRad(fov / 2));
+    const fov = 52,
+      half = Math.tan(THREE.MathUtils.degToRad(fov / 2));
     const dist = Math.max((len / 2 + 0.03) / half, (SLIP.w / 2 + 0.035) / (half * ctx.camera.aspect), 0.4);
     return { pos: center.clone().addScaledVector(n, dist), look: center, fov };
   }
@@ -141,15 +194,21 @@ export function createSlip(ctx: Ctx) {
   function captionFor(kind: string): CaptionItem[] {
     if (kind === "contact") {
       const copy: CaptionItem = {
-        kind: "button", label: "Copier l'adresse",
+        kind: "button",
+        label: "Copier l'adresse",
         onClick: async () => {
           let label = "Copiée";
-          try { await navigator.clipboard.writeText(EMAIL); } catch { label = "Copie impossible"; }
+          try {
+            await navigator.clipboard.writeText(EMAIL);
+          } catch {
+            label = "Copie impossible";
+          }
           ctx.ui.setCaption(captionFor("contact").map((it) => (it === copy ? { ...copy, label } : it)));
         },
       };
       return [
-        { kind: "text", text: EMAIL }, copy,
+        { kind: "text", text: EMAIL },
+        copy,
         { kind: "link", label: "Écrire", href: `mailto:${EMAIL}` },
         { kind: "link", label: "GitHub", href: GITHUB },
         { kind: "link", label: "LinkedIn", href: LINKEDIN },
@@ -170,9 +229,14 @@ export function createSlip(ctx: Ctx) {
   async function print(kind: string) {
     const { tex, len } = draw(SLIPS[kind]);
     material.map?.dispose();
-    material.map = tex; material.opacity = 1; material.needsUpdate = true;
-    mesh.position.set(0, 0, 0); mesh.rotation.set(0, 0, 0);
-    state.open = kind; state.len = 0; state.max = len;
+    material.map = tex;
+    material.opacity = 1;
+    material.needsUpdate = true;
+    mesh.position.set(0, 0, 0);
+    mesh.rotation.set(0, 0, 0);
+    state.open = kind;
+    state.len = 0;
+    state.max = len;
     shape(0);
     mesh.visible = true;
     ctx.printerLed.material.emissiveIntensity = 3;
@@ -180,8 +244,12 @@ export function createSlip(ctx: Ctx) {
     // l'imprimante avance par petites saccades, à vitesse constante
     const steps = Math.ceil(len / 0.016);
     for (let i = 1; i <= steps; i++) {
-      const from = state.len, to = len * i / steps;
-      await ctx.anim.tween(0.055, (k) => { state.len = from + (to - from) * k; shape(state.len); });
+      const from = state.len,
+        to = (len * i) / steps;
+      await ctx.anim.tween(0.055, (k) => {
+        state.len = from + (to - from) * k;
+        shape(state.len);
+      });
       await ctx.anim.wait(0.025);
     }
     ctx.printerLed.material.emissiveIntensity = 0;
@@ -198,7 +266,8 @@ export function createSlip(ctx: Ctx) {
       material.opacity = 1 - k;
     });
     mesh.visible = false;
-    mesh.position.set(0, 0, 0); mesh.rotation.set(0, 0, 0);
+    mesh.position.set(0, 0, 0);
+    mesh.rotation.set(0, 0, 0);
     material.opacity = 1;
   }
 

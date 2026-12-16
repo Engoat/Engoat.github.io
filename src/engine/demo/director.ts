@@ -47,7 +47,15 @@ export function createDirector(ctx: Ctx, hooks: DirectorHooks) {
      garde « Passer la visite » et « Reprendre le vol ». */
   function caption(final: boolean) {
     const items: CaptionItem[] = final
-      ? [{ kind: "button", label: "Revoir la visite", onClick: () => { void start(s.target); } }]
+      ? [
+          {
+            kind: "button",
+            label: "Revoir la visite",
+            onClick: () => {
+              void start(s.target);
+            },
+          },
+        ]
       : [{ kind: "button", label: "Passer la visite", onClick: finish }];
     items.push({ kind: "button", label: "Reprendre le vol", onClick: hooks.back });
     ctx.ui.setCaption(items);
@@ -62,9 +70,10 @@ export function createDirector(ctx: Ctx, hooks: DirectorHooks) {
 
   async function start(target: ProjectKey) {
     const tok = ++s.token;
-    hud.cancel();                     // une phrase d'une visite précédente ne reste pas en attente
+    hud.cancel(); // une phrase d'une visite précédente ne reste pas en attente
     s.target = target;
-    s.active = true; s.finished = false;
+    s.active = true;
+    s.finished = false;
     for (const sc of Object.values(scripts)) sc.stop();
     const script = scripts[target];
     script.reset();
@@ -85,7 +94,7 @@ export function createDirector(ctx: Ctx, hooks: DirectorHooks) {
     hud.cancel();
     scripts[s.target].finish();
     hud.state.title = name(s.target);
-    hud.state.steps = 0;              // plus de compteur ni de « Suivant »
+    hud.state.steps = 0; // plus de compteur ni de « Suivant »
     hud.state.dirty = true;
     const pretty = PROJECTS.find((p) => p.key === s.target)!.name;
     void hud.say(`Atterrissage accordé. Bon séjour sur ${pretty}.`, false);
@@ -94,7 +103,8 @@ export function createDirector(ctx: Ctx, hooks: DirectorHooks) {
 
   function stop() {
     s.token++;
-    s.active = false; s.finished = false;
+    s.active = false;
+    s.finished = false;
     hud.cancel();
     hud.mesh.visible = false;
     scripts[s.target].stop();

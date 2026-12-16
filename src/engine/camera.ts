@@ -11,7 +11,8 @@ export function createHead(ctx: Ctx) {
   const base = camera.position.clone();
   const look = ctx.camHome.look.clone();
   const sway = new THREE.Vector3();
-  let baseFov = 72, leanK = 0;
+  let baseFov = 72,
+    leanK = 0;
 
   function resize(w: number, h: number) {
     ctx.renderer.setSize(w, h, false);
@@ -36,7 +37,10 @@ export function createHead(ctx: Ctx) {
     }
     leanK += (ctx.camTarget.lean - leanK) * Math.min(1, dt * 3);
     const fov = THREE.MathUtils.lerp(baseFov, ctx.camTarget.fov, leanK) + (ctx.reduced ? 0 : thrust * 6);
-    if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    if (Math.abs(camera.fov - fov) > 0.01) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
   }
 
   return { resize, update };

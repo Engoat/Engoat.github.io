@@ -32,11 +32,22 @@ export interface Cockpit {
 
 /* hooks de capture d'écran (scripts Playwright) : temps figé et avancé pas à pas */
 declare global {
-  interface Window { __manual?: boolean; __pending?: number; __ready?: boolean; __dbg?: unknown }
+  interface Window {
+    __manual?: boolean;
+    __pending?: number;
+    __ready?: boolean;
+    __dbg?: unknown;
+  }
 }
 
-const FONTS = ['600 40px "Barlow Condensed"', '700 40px "Barlow Condensed"', '500 40px "IBM Plex Mono"',
-  '600 40px "IBM Plex Mono"', '600 40px "Instrument Sans"', '700 40px "Instrument Sans"'];
+const FONTS = [
+  '600 40px "Barlow Condensed"',
+  '700 40px "Barlow Condensed"',
+  '500 40px "IBM Plex Mono"',
+  '600 40px "IBM Plex Mono"',
+  '600 40px "Instrument Sans"',
+  '700 40px "Instrument Sans"',
+];
 
 export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Promise<Cockpit> {
   const params = new URLSearchParams(location.search);
@@ -44,7 +55,10 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
   // les mains (WebXR Input Profiles, W3C) se chargent pendant qu'on construit le reste
   const loader = new GLTFLoader();
   const base = import.meta.env.BASE_URL;
-  const handsP = Promise.all([loader.loadAsync(base + "assets/hands/right.glb"), loader.loadAsync(base + "assets/hands/left.glb")]);
+  const handsP = Promise.all([
+    loader.loadAsync(base + "assets/hands/right.glb"),
+    loader.loadAsync(base + "assets/hands/left.glb"),
+  ]);
 
   /* Moteur WebGL classique. Le moteur WebGPU de Three.js a été essayé : sur une puce
      Intel UHD 620, il était 30 % plus lent, même dans son mode WebGL 2. */
@@ -52,7 +66,7 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
-  renderer.localClippingEnabled = true;     // la maquette est coupée au niveau de la planche
+  renderer.localClippingEnabled = true; // la maquette est coupée au niveau de la planche
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
@@ -78,7 +92,13 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
   await step(0.2, "Peinture des planètes");
 
   const ctx = {
-    canvas, renderer, scene, camera, ui, params, reduced,
+    canvas,
+    renderer,
+    scene,
+    camera,
+    ui,
+    params,
+    reduced,
     boot: !reduced && !params.has("noboot"),
     anim: new Animator(reduced),
     tex: new TextureFactory(renderer.capabilities.getMaxAnisotropy()),
@@ -102,29 +122,39 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
   buildHands(ctx, gR, gL);
   await step(0.68, "Usure des matières");
   // matières usées calculées dans Blender (sans elles, le cockpit garde ses couleurs unies)
-  if (params.has("export")) (window as unknown as Record<string, unknown>).__exportWear = () => exportWearable(ctx);
+  if (params.has("export"))
+    (window as unknown as Record<string, unknown>).__exportWear = () => exportWearable(ctx);
   else if (!params.has("nowear")) await applyWear(ctx);
   await step(0.84, "Réglage des instruments");
 
   const slip = createSlip(ctx);
   let commands: ReturnType<typeof createCommands>;
-  const director = createDirector(ctx, { back: () => commands.act("engage_" + (flight.state.docked ?? "nexus")) });
+  const director = createDirector(ctx, {
+    back: () => commands.act("engage_" + (flight.state.docked ?? "nexus")),
+  });
   const flight = createFlight(ctx, {
-    arrived: (t) => { void director.start(t); },
+    arrived: (t) => {
+      void director.start(t);
+    },
     leaving: () => director.stop(),
   });
   commands = createCommands(ctx, slip, flight, orrery);
-  const pilot = createPilot(ctx, flight, canvas, { dock: (key) => commands.act("engage_" + key), engage: () => flight.engage() });
+  const pilot = createPilot(ctx, flight, canvas, {
+    dock: (key) => commands.act("engage_" + key),
+    engage: () => flight.engage(),
+  });
   const head = createHead(ctx);
 
   /* --- clics : commandes du cockpit, ruban, ou planète vue par le hublot --- */
-  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  const ray = new THREE.Raycaster(),
+    ndc = new THREE.Vector2();
   const caps: THREE.Object3D[] = Object.values(ctx.buttons).map((b) => b.cap);
   slip.mesh.userData.button = { key: "tear" };
   caps.push(slip.mesh);
   const blockers: THREE.Object3D[] = [];
   ctx.cockpit.traverse((o) => {
-    if ((o as THREE.Mesh).isMesh && !o.userData.skip && o !== slip.mesh && o !== director.hud.mesh) blockers.push(o);
+    if ((o as THREE.Mesh).isMesh && !o.userData.skip && o !== slip.mesh && o !== director.hud.mesh)
+      blockers.push(o);
   });
 
   function aim(e: PointerEvent | MouseEvent) {
@@ -162,16 +192,27 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
     const mini = pickMini();
     orrery.hover(mini);
     // la carte détaillée de la planète survolée se prépare à l'avance : le départ ne saccade pas
-    if (mini && mini !== warmed) { warmed = mini; setTimeout(() => { if (flight.state.state === "home" && flight.state.near === mini) ctx.detailPlanet(mini); }, 150); }
+    if (mini && mini !== warmed) {
+      warmed = mini;
+      setTimeout(() => {
+        if (flight.state.state === "home" && flight.state.near === mini) ctx.detailPlanet(mini);
+      }, 150);
+    }
     canvas.classList.toggle("hot", pickNext() || !!pickButton() || mini !== null || !!pickPlanet());
   };
   let warmed: ProjectKey | null = null;
   const onClick = (e: MouseEvent) => {
-    if (pilot.consumeDrag()) return;               // fin d'un regard glissé, pas un clic
+    if (pilot.consumeDrag()) return; // fin d'un regard glissé, pas un clic
     aim(e);
-    if (pickNext()) { director.next(); return; }
+    if (pickNext()) {
+      director.next();
+      return;
+    }
     const key = pickButton();
-    if (key && !key.startsWith("mini_")) { commands.act(key); return; }
+    if (key && !key.startsWith("mini_")) {
+      commands.act(key);
+      return;
+    }
     const target = pickMini() ?? pickPlanet();
     if (target) commands.act("target_" + target);
   };
@@ -190,7 +231,8 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
 
   let held = true;
   const onResize = () => {
-    head.resize(innerWidth, innerHeight); placeHandsAtRest(ctx);
+    head.resize(innerWidth, innerHeight);
+    placeHandsAtRest(ctx);
     if (held) renderer.render(scene, camera);
   };
   addEventListener("resize", onResize);
@@ -216,7 +258,10 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
     timer.update(now);
     const t = timer.getElapsed();
     let dt = Math.min(timer.getDelta(), 0.05);
-    if (window.__manual) { dt = window.__pending ?? 0; window.__pending = 0; }
+    if (window.__manual) {
+      dt = window.__pending ?? 0;
+      window.__pending = 0;
+    }
     update(t, dt);
     // pendant l'ouverture de l'iris, le cockpit éteint reste sur la première image
     if (!held) renderer.render(scene, camera);
@@ -225,7 +270,7 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
   /* Tout ce que la première image coûte est payé pendant l'écran de chargement (dont le
      dessin tourne dans un worker, il ne se fige pas) : shaders, puis textures envoyées
      une à une à la carte graphique, puis une première image. */
-  update(0, 0);   // mains, aiguilles et caméra à leur place avant la première image
+  update(0, 0); // mains, aiguilles et caméra à leur place avant la première image
   await renderer.compileAsync(scene, camera);
   await step(0.92, "Envoi à la carte graphique");
   const textures = new Set<THREE.Texture>();
@@ -233,9 +278,13 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
     const m = (o as THREE.Mesh).material;
     if (!m) return;
     for (const mat of ([] as THREE.Material[]).concat(m))
-      for (const v of Object.values(mat)) if ((v as THREE.Texture | null)?.isTexture) textures.add(v as THREE.Texture);
+      for (const v of Object.values(mat))
+        if ((v as THREE.Texture | null)?.isTexture) textures.add(v as THREE.Texture);
   });
-  for (const t of textures) { renderer.initTexture(t); await new Promise((r) => setTimeout(r, 0)); }
+  for (const t of textures) {
+    renderer.initTexture(t);
+    await new Promise((r) => setTimeout(r, 0));
+  }
   await step(0.97, "Première image");
   renderer.render(scene, camera);
   ui.progress(1, "Prêt");
@@ -247,7 +296,10 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
   let booted = false;
   const boot = () => {
     held = false;
-    if (!booted && ctx.boot) { booted = true; void commands.boot(); }
+    if (!booted && ctx.boot) {
+      booted = true;
+      void commands.boot();
+    }
   };
   const bootTimer = setTimeout(boot, 6000);
 

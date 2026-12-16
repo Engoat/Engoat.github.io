@@ -24,50 +24,89 @@ export interface UiBridge {
 /* --- pièces du cockpit ----------------------------------------------------- */
 
 export interface PushButton {
-  key: string; kind?: undefined;
-  group: THREE.Group; cap: THREE.Mesh; capMat: THREE.MeshStandardMaterial;
-  depth: number; on: boolean;
+  key: string;
+  kind?: undefined;
+  group: THREE.Group;
+  cap: THREE.Mesh;
+  capMat: THREE.MeshStandardMaterial;
+  depth: number;
+  on: boolean;
 }
 export interface SwitchButton {
-  key: string; kind: "toggle" | "guard";
-  cap: THREE.Mesh; lever: THREE.Mesh; hinge?: THREE.Group;
+  key: string;
+  kind: "toggle" | "guard";
+  cap: THREE.Mesh;
+  lever: THREE.Mesh;
+  hinge?: THREE.Group;
 }
 /** une pièce qu'on touche du doigt sans rien actionner (une miniature de la maquette) */
-export interface PadButton { key: string; kind: "pad"; cap: THREE.Mesh }
+export interface PadButton {
+  key: string;
+  kind: "pad";
+  cap: THREE.Mesh;
+}
 export type Button = PushButton | SwitchButton | PadButton;
 
-export interface Needle { nd: THREE.Mesh; base: number; phase: number; speed: number }
+export interface Needle {
+  nd: THREE.Mesh;
+  base: number;
+  phase: number;
+  speed: number;
+}
 
 export interface Hand {
   side: 1 | -1;
   rig: THREE.Group;
   bones: Record<string, THREE.Bone>;
   rest: Record<string, THREE.Quaternion>;
-  forearm: THREE.Mesh; upper: THREE.Mesh; elbowBall: THREE.Mesh; cuff: THREE.Mesh; ring: THREE.Mesh;
+  forearm: THREE.Mesh;
+  upper: THREE.Mesh;
+  elbowBall: THREE.Mesh;
+  cuff: THREE.Mesh;
+  ring: THREE.Mesh;
   tape: THREE.Mesh | null;
-  curl: number[]; thumb: number;
+  curl: number[];
+  thumb: number;
   shoulder: THREE.Vector3;
 }
-export interface Pose { curl: number[]; thumb: number }
+export interface Pose {
+  curl: number[];
+  thumb: number;
+}
 export type PoseName = "grip" | "point" | "relaxed";
-export interface RestPose { pos: THREE.Vector3; rot: THREE.Euler; pose: PoseName }
+export interface RestPose {
+  pos: THREE.Vector3;
+  rot: THREE.Euler;
+  pose: PoseName;
+}
 
 export interface Planet {
-  key: ProjectKey; name: string;
+  key: ProjectKey;
+  name: string;
   mesh: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
   shell: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
   /** carte légère, portée au repos ; carte détaillée, fabriquée seulement pour la visite */
-  map: THREE.CanvasTexture; detail: THREE.CanvasTexture | null;
+  map: THREE.CanvasTexture;
+  detail: THREE.CanvasTexture | null;
   /** place actuelle sur l'orbite (repère de l'espace), et arrêt pendant la visite */
-  home: THREE.Vector3; frozen: boolean;
+  home: THREE.Vector3;
+  frozen: boolean;
   /** orbite autour du soleil : rayon, phase, inclinaison, vitesse angulaire */
-  orbitR: number; phase: number; inc: number; omega: number;
+  orbitR: number;
+  phase: number;
+  inc: number;
+  omega: number;
   /** en orbite : position de la planète dans le repère de la cabine (au centre du hublot) */
   approach: THREE.Vector3;
   radius: number;
 }
 
-export interface CameraTarget { pos: THREE.Vector3; look: THREE.Vector3; lean: number; fov: number }
+export interface CameraTarget {
+  pos: THREE.Vector3;
+  look: THREE.Vector3;
+  lean: number;
+  fov: number;
+}
 
 /* --- le contexte partagé par tous les modules du moteur --------------------- */
 

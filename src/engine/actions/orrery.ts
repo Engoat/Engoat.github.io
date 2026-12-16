@@ -11,18 +11,29 @@ export function createOrrery(ctx: Ctx) {
   async function open() {
     if (state.open || state.busy) return;
     state.busy = true;
-    await ctx.anim.tween(0.6, (k) => { state.shutter = ease(k); });
-    await ctx.anim.tween(1.3, (k) => { state.rise = ease(k); });
-    state.open = true; state.busy = false;
+    await ctx.anim.tween(0.6, (k) => {
+      state.shutter = ease(k);
+    });
+    await ctx.anim.tween(1.3, (k) => {
+      state.rise = ease(k);
+    });
+    state.open = true;
+    state.busy = false;
   }
   async function close() {
     if (!state.open && !state.busy) return;
     while (state.busy) await ctx.anim.wait(0.05);
     if (!state.open) return;
-    state.busy = true; state.open = false;
-    o.setPickable(false); o.hover(null);
-    await ctx.anim.tween(1.0, (k) => { state.rise = 1 - ease(k); });
-    await ctx.anim.tween(0.5, (k) => { state.shutter = 1 - ease(k); });
+    state.busy = true;
+    state.open = false;
+    o.setPickable(false);
+    o.hover(null);
+    await ctx.anim.tween(1.0, (k) => {
+      state.rise = 1 - ease(k);
+    });
+    await ctx.anim.tween(0.5, (k) => {
+      state.shutter = 1 - ease(k);
+    });
     state.busy = false;
   }
   const toggle = () => (state.open ? close() : open());

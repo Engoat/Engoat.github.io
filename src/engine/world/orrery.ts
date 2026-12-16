@@ -16,13 +16,21 @@ import { ORBIT_TILT, SPIN, planetName, planetRadius, skyMap } from "./space";
 /** la baie, dans le repère de la planche */
 export const BAY = { x: 0, y: 0.045, z: 0.03, r: 0.098 };
 /** hauteur du plan des planètes au-dessus de la planche, et profondeur d'où elles montent */
-const HAUT = 0.15, PROFOND = 0.26;
+const HAUT = 0.15,
+  PROFOND = 0.26;
 /** réduction : rayon d'orbite de la maquette (m) pour un rayon d'orbite du ciel. Avec beaucoup de
     projets, la maquette se resserre : l'orbite la plus large ne dépasse pas 0,19 m (l'emprise
     qu'elle avait avec trois planètes). */
 const ECHELLE = Math.min(0.00085, 0.19 / (130 + 57.5 * Math.max(0, PROJECTS.length - 1)));
 
-export interface Mini { key: ProjectKey; group: THREE.Group; hit: THREE.Mesh; sphere: THREE.Mesh; label: THREE.Mesh; arm: THREE.Mesh }
+export interface Mini {
+  key: ProjectKey;
+  group: THREE.Group;
+  hit: THREE.Mesh;
+  sphere: THREE.Mesh;
+  label: THREE.Mesh;
+  arm: THREE.Mesh;
+}
 
 export function buildOrrery(ctx: Ctx) {
   const root = new THREE.Group();
@@ -35,7 +43,8 @@ export function buildOrrery(ctx: Ctx) {
 
   // la baie : un disque noir cerclé de chrome
   const bay = new THREE.Mesh(new THREE.CircleGeometry(BAY.r, 64), dark);
-  bay.position.z = 0.0006; bay.receiveShadow = true;
+  bay.position.z = 0.0006;
+  bay.receiveShadow = true;
   root.add(bay);
   const ring = shadowy(new THREE.Mesh(new THREE.TorusGeometry(BAY.r + 0.003, 0.0045, 12, 72), chrome));
   ring.position.z = 0.002;
@@ -70,7 +79,10 @@ export function buildOrrery(ctx: Ctx) {
   rise.add(post(0.026, 0, 0.016, dark));
   rise.add(post(0.0048, 0.014, HAUT, chrome));
   // au centre, le soleil (comme celui du hublot : blanc chaud)
-  const soleil = new THREE.Mesh(new THREE.SphereGeometry(0.019, 32, 20), new THREE.MeshBasicMaterial({ color: 0xffe4b0, toneMapped: false }));
+  const soleil = new THREE.Mesh(
+    new THREE.SphereGeometry(0.019, 32, 20),
+    new THREE.MeshBasicMaterial({ color: 0xffe4b0, toneMapped: false }),
+  );
   soleil.position.z = HAUT;
   rise.add(soleil);
 
@@ -83,10 +95,12 @@ export function buildOrrery(ctx: Ctx) {
   const minis: Mini[] = [];
   const tige = new THREE.CylinderGeometry(0.0024, 0.0024, 1, 10);
   PROJECTS.forEach((p) => {
-    const planet = ctx.planet(p.key), rm = planet.orbitR * ECHELLE, rp = planetRadius(p.key) * 0.00055;
+    const planet = ctx.planet(p.key),
+      rm = planet.orbitR * ECHELLE,
+      rp = planetRadius(p.key) * 0.00055;
     // la piste de cette orbite
     const piste = shadowy(new THREE.Mesh(new THREE.TorusGeometry(rm, 0.002, 8, 96), chrome));
-    piste.rotation.x = planet.inc;                 // la piste penche comme l'orbite
+    piste.rotation.x = planet.inc; // la piste penche comme l'orbite
     plan.add(piste);
     // le bras, du soleil à la miniature (replacé à chaque image)
     const arm = shadowy(new THREE.Mesh(tige, chrome));
@@ -94,9 +108,14 @@ export function buildOrrery(ctx: Ctx) {
 
     const group = new THREE.Group();
     plan.add(group);
-    const sphere = shadowy(new THREE.Mesh(new THREE.SphereGeometry(rp, 48, 32), new THREE.MeshStandardMaterial({ map: skyMap(ctx, p.key), roughness: 0.7 })));
+    const sphere = shadowy(
+      new THREE.Mesh(
+        new THREE.SphereGeometry(rp, 48, 32),
+        new THREE.MeshStandardMaterial({ map: skyMap(ctx, p.key), roughness: 0.7 }),
+      ),
+    );
     const incline = new THREE.Group();
-    incline.rotation.z = 0.4;                      // le pôle dans le plan de la maquette, un peu incliné : on voit l'équateur
+    incline.rotation.z = 0.4; // le pôle dans le plan de la maquette, un peu incliné : on voit l'équateur
     group.add(incline);
     incline.add(sphere);
     // l'axe de la miniature, qui dépasse aux deux pôles
@@ -110,7 +129,10 @@ export function buildOrrery(ctx: Ctx) {
     group.add(label);
 
     // zone de clic, plus large que la miniature
-    const hit = new THREE.Mesh(new THREE.SphereGeometry(rp + 0.02, 16, 12), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+    const hit = new THREE.Mesh(
+      new THREE.SphereGeometry(rp + 0.02, 16, 12),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
+    );
     hit.visible = false;
     group.add(hit);
     ctx.buttons["mini_" + p.key] = { key: "mini_" + p.key, kind: "pad", cap: hit };
@@ -120,7 +142,8 @@ export function buildOrrery(ctx: Ctx) {
 
   // les pièces qui montent sont coupées au niveau de la planche : elles sortent de l'intérieur
   const plane = new THREE.Plane();
-  const nW = new THREE.Vector3(), pW = new THREE.Vector3();
+  const nW = new THREE.Vector3(),
+    pW = new THREE.Vector3();
   function placeClip() {
     ctx.panel.updateWorldMatrix(true, false);
     nW.set(0, 0, 1).transformDirection(ctx.panel.matrixWorld);
@@ -128,16 +151,20 @@ export function buildOrrery(ctx: Ctx) {
     plane.setFromNormalAndCoplanarPoint(nW, pW);
   }
   placeClip();
-  paint.clippingPlanes = [plane]; paint.clipShadows = true;
+  paint.clippingPlanes = [plane];
+  paint.clipShadows = true;
   const seen = new Set<THREE.Material>();
   rise.traverse((o) => {
     const m = (o as THREE.Mesh).material as THREE.Material | undefined;
     if (!m || seen.has(m) || (m as THREE.MeshBasicMaterial).opacity === 0) return;
     seen.add(m);
-    m.clippingPlanes = [plane]; m.clipShadows = true;
+    m.clippingPlanes = [plane];
+    m.clipShadows = true;
   });
 
-  const qp = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), d = new THREE.Vector3();
+  const qp = new THREE.Quaternion(),
+    Y = new THREE.Vector3(0, 1, 0),
+    d = new THREE.Vector3();
   /** à chaque image : volets, hauteur du mât, miniatures à la phase des vraies planètes */
   function apply(shutter: number, up: number, dt: number, camera: THREE.Camera) {
     // les volets glissent, puis s'enfoncent sous la planche (coupés au niveau de sa surface)
@@ -148,10 +175,15 @@ export function buildOrrery(ctx: Ctx) {
     rise.position.z = -PROFOND * (1 - up);
     if (!rise.visible) return;
     for (const m of minis) {
-      const p = ctx.planet(m.key), r = p.orbitR * ECHELLE;
+      const p = ctx.planet(m.key),
+        r = p.orbitR * ECHELLE;
       // dans le plan de l'orbite : x vers la droite, y vers le fond (comme la profondeur du ciel)
       // inclinée comme dans le ciel : la hauteur sort du plan de la maquette
-      m.group.position.set(r * Math.cos(p.phase), r * Math.sin(p.phase) * Math.cos(p.inc), r * Math.sin(p.phase) * Math.sin(p.inc));
+      m.group.position.set(
+        r * Math.cos(p.phase),
+        r * Math.sin(p.phase) * Math.cos(p.inc),
+        r * Math.sin(p.phase) * Math.sin(p.inc),
+      );
       d.copy(m.group.position);
       m.arm.scale.y = d.length();
       m.arm.position.copy(d).multiplyScalar(0.5);
@@ -162,8 +194,12 @@ export function buildOrrery(ctx: Ctx) {
     }
   }
   /** les miniatures ne se touchent que quand la maquette est sortie */
-  const setPickable = (on: boolean) => { for (const m of minis) m.hit.visible = on; };
-  const hover = (key: ProjectKey | null) => { for (const m of minis) m.group.scale.setScalar(m.key === key ? 1.12 : 1); };
+  const setPickable = (on: boolean) => {
+    for (const m of minis) m.hit.visible = on;
+  };
+  const hover = (key: ProjectKey | null) => {
+    for (const m of minis) m.group.scale.setScalar(m.key === key ? 1.12 : 1);
+  };
 
   return { root, minis, apply, setPickable, hover, hits: minis.map((m) => m.hit) };
 }

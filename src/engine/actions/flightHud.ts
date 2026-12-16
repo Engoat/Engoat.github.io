@@ -17,15 +17,24 @@ import { KM, NEAR, type Flight } from "./flight";
 /* peu de touches : A accélère, R recule, les flèches tournent. Les lettres sont lues par leur
    caractère (e.key), pas par leur place : A est A en AZERTY comme en QWERTY. */
 const KEYS: Record<string, [keyof Flight["state"]["input"], number]> = {
-  a: ["thrust", 1], r: ["thrust", -1],
-  ArrowLeft: ["yaw", 1], ArrowRight: ["yaw", -1], ArrowUp: ["pitch", 1], ArrowDown: ["pitch", -1],
+  a: ["thrust", 1],
+  r: ["thrust", -1],
+  ArrowLeft: ["yaw", 1],
+  ArrowRight: ["yaw", -1],
+  ArrowUp: ["pitch", 1],
+  ArrowDown: ["pitch", -1],
 };
 const keyId = (e: KeyboardEvent) => (e.key.length === 1 ? e.key.toLowerCase() : e.key);
 
 const fr = (n: number) => Math.round(n).toLocaleString("fr-FR").replace(/[  ]/g, " ");
 const distanceText = (units: number) => `${fr(Math.round((units * KM) / 100) * 100)} km`;
 
-export function createPilot(ctx: Ctx, flight: Flight, canvas: HTMLCanvasElement, hooks: { dock(key: ProjectKey): void; engage(): void }) {
+export function createPilot(
+  ctx: Ctx,
+  flight: Flight,
+  canvas: HTMLCanvasElement,
+  hooks: { dock(key: ProjectKey): void; engage(): void },
+) {
   const touch = matchMedia("(pointer: coarse)").matches;
   const root = document.createElement("div");
   root.className = "fhud";
@@ -66,11 +75,13 @@ export function createPilot(ctx: Ctx, flight: Flight, canvas: HTMLCanvasElement,
       <button data-k="pitch" data-v="-1" aria-label="Baisser le nez">⤓</button>
       <button data-k="auto" data-v="1" class="fhud__wide" aria-label="Pilote automatique vers la cible">Y aller</button>`;
     pad.querySelectorAll("button").forEach((b) => {
-      const k = b.dataset.k as keyof Flight["state"]["input"], val = Number(b.dataset.v);
+      const k = b.dataset.k as keyof Flight["state"]["input"],
+        val = Number(b.dataset.v);
       const set = (on: boolean) => (e: Event) => {
         e.preventDefault();
-        if ((k as string) === "auto") { if (on) hooks.engage(); }
-        else (flight.state.input[k] as number) = on ? val : 0;
+        if ((k as string) === "auto") {
+          if (on) hooks.engage();
+        } else (flight.state.input[k] as number) = on ? val : 0;
       };
       b.addEventListener("pointerdown", set(true));
       for (const ev of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(ev, set(false));
@@ -80,9 +91,14 @@ export function createPilot(ctx: Ctx, flight: Flight, canvas: HTMLCanvasElement,
   }
   document.body.appendChild(root);
   const $ = (sel: string) => root.querySelector(sel) as HTMLElement;
-  const speedEl = $(".fhud__speed"), courseEl = $(".fhud__course"), promptEl = $(".fhud__prompt");
-  const alarmEl = $(".fhud__alarm"), helpEl = $(".fhud__help"), arrowEl = $(".fhud__arrow");
-  let help = true, flown = 0;
+  const speedEl = $(".fhud__speed"),
+    courseEl = $(".fhud__course"),
+    promptEl = $(".fhud__prompt");
+  const alarmEl = $(".fhud__alarm"),
+    helpEl = $(".fhud__help"),
+    arrowEl = $(".fhud__arrow");
+  let help = true,
+    flown = 0;
 
   /* --- clavier --- */
   const held = new Set<string>();
@@ -100,9 +116,12 @@ export function createPilot(ctx: Ctx, flight: Flight, canvas: HTMLCanvasElement,
   }
   const onKeyDown = (e: KeyboardEvent) => {
     if (focused() || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (flight.state.state !== "home") return;     // en orbite, les flèches et Entrée font avancer la visite
+    if (flight.state.state !== "home") return; // en orbite, les flèches et Entrée font avancer la visite
     const id = keyId(e);
-    if (id === "h") { help = !help; return; }
+    if (id === "h") {
+      help = !help;
+      return;
+    }
     if (e.key === "Enter") {
       e.preventDefault();
       // une planète visée : le pilote automatique ; sinon, la plus proche à portée
@@ -116,41 +135,60 @@ export function createPilot(ctx: Ctx, flight: Flight, canvas: HTMLCanvasElement,
       syncKeys();
     }
   };
-  const onKeyUp = (e: KeyboardEvent) => { held.delete(keyId(e)); syncKeys(); };
-  const onBlur = () => { held.clear(); syncKeys(); };
+  const onKeyUp = (e: KeyboardEvent) => {
+    held.delete(keyId(e));
+    syncKeys();
+  };
+  const onBlur = () => {
+    held.clear();
+    syncKeys();
+  };
   addEventListener("keydown", onKeyDown);
   addEventListener("keyup", onKeyUp);
   addEventListener("blur", onBlur);
 
   /* --- regard : clic glissé --- */
-  let drag: { x: number; y: number; moved: boolean } | null = null, dragged = false, idle = 0;
-  const onDown = (e: PointerEvent) => { drag = { x: e.clientX, y: e.clientY, moved: false }; dragged = false; };
+  let drag: { x: number; y: number; moved: boolean } | null = null,
+    dragged = false,
+    idle = 0;
+  const onDown = (e: PointerEvent) => {
+    drag = { x: e.clientX, y: e.clientY, moved: false };
+    dragged = false;
+  };
   const onMove = (e: PointerEvent) => {
     if (!drag || !(e.buttons & 1)) return;
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    const dx = e.clientX - drag.x,
+      dy = e.clientY - drag.y;
     if (!drag.moved && Math.hypot(dx, dy) < 5) return;
     drag.moved = true;
     ctx.look.yaw = THREE.MathUtils.clamp(ctx.look.yaw - dx * 0.0042, -1.75, 1.75);
     ctx.look.pitch = THREE.MathUtils.clamp(ctx.look.pitch - dy * 0.0042, -0.75, 0.9);
-    drag.x = e.clientX; drag.y = e.clientY;
+    drag.x = e.clientX;
+    drag.y = e.clientY;
     idle = 0;
   };
-  const onUp = () => { if (drag?.moved) dragged = true; drag = null; };
+  const onUp = () => {
+    if (drag?.moved) dragged = true;
+    drag = null;
+  };
   canvas.addEventListener("pointerdown", onDown);
   addEventListener("pointermove", onMove);
   addEventListener("pointerup", onUp);
 
   /* --- à chaque image --- */
-  const v = new THREE.Vector3(), cam = new THREE.Vector3();
+  const v = new THREE.Vector3(),
+    cam = new THREE.Vector3();
   function update(dt: number) {
-    const s = flight.state, show = s.state === "home" && ctx.power.k > 0.5;
+    const s = flight.state,
+      show = s.state === "home" && ctx.power.k > 0.5;
     root.classList.toggle("fhud--on", show);
     // relâché depuis un moment, le regard revient vers l'avant
     if (!drag) {
       idle += dt;
       if (idle > 1.2) {
         const k = Math.exp(-dt * 1.6);
-        ctx.look.yaw *= k; ctx.look.pitch *= k;
+        ctx.look.yaw *= k;
+        ctx.look.pitch *= k;
       }
     }
     if (!show) return;
@@ -161,13 +199,18 @@ export function createPilot(ctx: Ctx, flight: Flight, canvas: HTMLCanvasElement,
     courseEl.textContent = s.target
       ? `${s.auto ? "Pilote auto" : "Cap"} ${ctx.planet(s.target).name} · ${distanceText(flight.distanceTo(s.target))}`
       : "Cliquez sur une planète pour la viser";
-    const ask = s.near && s.near !== s.target ? `${ctx.planet(s.near).name} à portée : Entrée pour se mettre en orbite`
-      : s.target && !s.auto ? `Entrée : pilote automatique jusqu'à ${ctx.planet(s.target).name}` : "";
+    const ask =
+      s.near && s.near !== s.target
+        ? `${ctx.planet(s.near).name} à portée : Entrée pour se mettre en orbite`
+        : s.target && !s.auto
+          ? `Entrée : pilote automatique jusqu'à ${ctx.planet(s.target).name}`
+          : "";
     promptEl.textContent = ask;
     promptEl.classList.toggle("fhud--hidden", !ask);
     alarmEl.classList.toggle("fhud--hidden", s.alarm <= 0);
 
-    const W = innerWidth, H = innerHeight;
+    const W = innerWidth,
+      H = innerHeight;
     let arrowFor: ProjectKey | null = null;
     for (const [key, el] of marks) {
       const p = ctx.planet(key);
@@ -175,7 +218,8 @@ export function createPilot(ctx: Ctx, flight: Flight, canvas: HTMLCanvasElement,
       cam.copy(v).applyMatrix4(ctx.camera.matrixWorldInverse);
       const behind = cam.z > 0;
       v.project(ctx.camera);
-      const x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H;
+      const x = (v.x * 0.5 + 0.5) * W,
+        y = (-v.y * 0.5 + 0.5) * H;
       const onScreen = !behind && x > 0 && x < W && y > 0 && y < H;
       el.classList.toggle("fhud--hidden", !onScreen);
       el.classList.toggle("fhud__mark--target", key === s.target);
@@ -183,10 +227,16 @@ export function createPilot(ctx: Ctx, flight: Flight, canvas: HTMLCanvasElement,
       if (onScreen) {
         // le cercle entoure la planète : sa taille apparente, au moins 26 px
         const d = flight.distanceTo(key);
-        const px = Math.max(26, (p.radius / d) * (H / 2) / Math.tan(THREE.MathUtils.degToRad(ctx.camera.fov / 2)) * 2.2);
+        const px = Math.max(
+          26,
+          (((p.radius / d) * (H / 2)) / Math.tan(THREE.MathUtils.degToRad(ctx.camera.fov / 2))) * 2.2,
+        );
         el.style.transform = `translate(${x}px, ${y}px)`;
-        (el.firstElementChild as HTMLElement).style.width = (el.firstElementChild as HTMLElement).style.height = `${px}px`;
-        (el.querySelector("em") as HTMLElement).textContent = distanceText(d) + (d / p.radius < NEAR ? " · à portée" : "");
+        (el.firstElementChild as HTMLElement).style.width = (
+          el.firstElementChild as HTMLElement
+        ).style.height = `${px}px`;
+        (el.querySelector("em") as HTMLElement).textContent =
+          distanceText(d) + (d / p.radius < NEAR ? " · à portée" : "");
       } else if (key === s.target) arrowFor = key;
     }
     arrowEl.classList.toggle("fhud--hidden", !arrowFor);
@@ -198,14 +248,19 @@ export function createPilot(ctx: Ctx, flight: Flight, canvas: HTMLCanvasElement,
       const r = Math.min(W, H) * 0.42;
       arrowEl.style.transform = `translate(${W / 2 + Math.cos(a) * r}px, ${H / 2 + Math.sin(a) * r}px)`;
       (arrowEl.firstElementChild as HTMLElement).style.transform = `rotate(${a}rad)`;
-      (arrowEl.lastElementChild as HTMLElement).textContent = `${ctx.planet(arrowFor).name} · ${distanceText(flight.distanceTo(arrowFor))}`;
+      (arrowEl.lastElementChild as HTMLElement).textContent =
+        `${ctx.planet(arrowFor).name} · ${distanceText(flight.distanceTo(arrowFor))}`;
     }
   }
 
   return {
     update,
     /** le dernier clic était la fin d'un regard glissé : ce n'est pas un clic */
-    consumeDrag() { const d = dragged; dragged = false; return d; },
+    consumeDrag() {
+      const d = dragged;
+      dragged = false;
+      return d;
+    },
     dispose() {
       removeEventListener("keydown", onKeyDown);
       removeEventListener("keyup", onKeyUp);

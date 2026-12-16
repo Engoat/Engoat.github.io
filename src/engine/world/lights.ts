@@ -25,7 +25,9 @@ export function buildLights(ctx: Ctx) {
   const hemi = new THREE.HemisphereLight(0x9aaec0, 0x2a2016, 0.2);
   ctx.scene.add(dome, hemi);
 
-  ctx.sun = sun; ctx.dome = dome; ctx.hemi = hemi;
+  ctx.sun = sun;
+  ctx.dome = dome;
+  ctx.hemi = hemi;
   ctx.night = { on: false, k: 0 };
   ctx.power = ctx.boot ? { k: 0, dome: 0, test: 0, lamp: null } : { k: 1, dome: 1, test: 0, lamp: null };
 }
