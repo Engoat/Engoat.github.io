@@ -12,13 +12,12 @@ la 3D ; tout le coût de la première image est payé pendant l'écran de charge
 maintenant rangé en couches que le lint fait respecter, et ajouter ou retirer un projet ne touche plus
 que deux endroits.
 
-Trois problèmes passent avant tout le reste :
+Le cockpit a été parcouru pour la première fois dans un vrai navigateur après la refonte (domaine 1) :
+tout fonctionne, sans aucune erreur. Restent trois problèmes avant tout le reste :
 
-1. **Le cockpit n'a jamais été vérifié dans un vrai navigateur** (c'est écrit dans `docs/A_FAIRE.md`).
-   La remise à niveau a déplacé presque tous les fichiers du moteur sans le lancer non plus : les types,
-   le lint, le build et les tests passent, mais personne n'a vu le résultat.
-2. **Le texte de Mercato enfreint ta règle « ne plus parler des tests »**, avec un chiffre faux.
-3. **La 3D pèse 9,4 Mo**, dont un modèle de 6,1 Mo qui n'est pas compressé.
+1. **Le texte de Mercato enfreint ta règle « ne plus parler des tests »**, avec un chiffre faux.
+2. **La 3D pèse 9,4 Mo**, dont un modèle de 6,1 Mo qui n'est pas compressé.
+3. **Le cockpit tourne à 40 images par seconde** sur ta puce Intel UHD 620, pas 60.
 
 ## Ce que la remise à niveau a fait
 
@@ -56,24 +55,37 @@ Trois problèmes passent avant tout le reste :
 
 Gravité : **grave** (à régler avant de montrer le site), **moyen**, **faible**.
 
-### 1. Vérification — grave
+### 1. Vérification — moyen (grave avant le parcours)
 
-- **Aucune vérification dans un vrai navigateur.** `docs/A_FAIRE.md` le dit depuis le 2026-12-10 : la
-  3D n'a été vue qu'en rendu logiciel, sans fenêtre. Ta règle (« animations parfaitement fluides,
-  mesurer les images sautées avant de livrer ») n'a donc jamais été appliquée. Depuis, la remise à
-  niveau a déplacé 42 fichiers et découpé `space.ts`, `index.ts`, `App.tsx` et la page classique.
-  Chaque étape garde le même comportement par construction (déplacements mécaniques, HTML et CSS
-  compilés comparés octet par octet), mais le JavaScript du moteur, lui, a changé et n'a pas tourné.
+- **Parcours du 2026-12-16, après la refonte**, dans Edge en fenêtre, sur ta machine (ANGLE, Intel UHD
+  Graphics 620, Direct3D 11) :
+
+  | Étape                                  | Résultat                                                                                                      |
+  | -------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+  | Chargement jusqu'au cockpit prêt       | 6,6 à 8,7 s (serveur de développement)                                                                        |
+  | Vol libre, sur 5 s                     | 40 images/s, aucune image au-delà de 50 ms, la pire à 33 ms                                                   |
+  | Maquette des planètes                  | sort et rentre                                                                                                |
+  | Nexus, Crible, Enzball, Mercato        | mise en orbite en 9 à 11 s par le pilote automatique ; visite de 17 à 19 étapes jusqu'au bout ; retour en vol |
+  | Dossier, contact                       | le ruban s'imprime                                                                                            |
+  | Éjection                               | ouvre le portfolio classique, l'adresse passe à `#classique`                                                  |
+  | Arrivée directe sur `#classique`       | le moteur n'est pas téléchargé ; les mains le sont (domaine 5)                                                |
+  | Portfolio classique, 1440 px et 390 px | propre aux deux largeurs                                                                                      |
+  | Console                                | **aucune erreur, aucun avertissement**                                                                        |
+
+  C'était la première fois que le cockpit tournait sur une vraie carte graphique sous contrôle :
+  avant, `docs/A_FAIRE.md` notait qu'il n'avait été vu qu'en rendu logiciel.
+
+- **40 images par seconde, pas 60.** Ta règle demande des animations « parfaitement fluides ». Il n'y a
+  aucun à-coup (aucune image au-delà de 50 ms), mais la cadence reste à 40 sur ta puce. La fluidité
+  pendant les visites et l'allumage n'a pas été mesurée à part.
+- **Le parcours n'est pas dans le dépôt** : il vit dans un script hors du projet. Les crochets qu'il
+  utilise (`__manual`, `__pending`, `__ready`, `__dbg`, dans `cockpit/index.ts`) sont, eux, dans le code.
 - **Les tests ne couvrent que 1,6 % du code** (67 lignes sur 4 117 dans `src/`). Les 26 tests portent sur
   les parties pures : orbites, animations, état de la page, contenu, page sans JavaScript, logo. Le
   moteur 3D n'a aucun test.
-- **Les crochets de capture existent sans leurs scripts.** `cockpit/index.ts` expose `__manual`,
-  `__pending`, `__ready` et `__dbg` pour des « scripts Playwright » qui ne sont pas dans le dépôt.
 
-**À faire :** un parcours Playwright dans le dépôt (`tests/e2e/`), relié à `npm run test:e2e` :
-chargement, allumage, maquette, vol jusqu'à chaque planète, visite, retour, éjection, portfolio
-classique, sans erreur dans la console. Il réutilise les crochets existants (temps figé, pas à pas) et
-enregistre une capture par étape. Puis une mesure des images sautées sur une machine modeste.
+**À faire :** mettre ce parcours dans le dépôt (`tests/e2e/`, `npm run test:e2e`, avec `playwright-core`
+comme Crible), et y ajouter la mesure des images pendant une visite.
 
 ### 2. Contenu et règles — grave
 
@@ -164,15 +176,24 @@ refuse le mot « test » dans les textes affichés, pour que la règle tienne d'
   robots. C'est le prix d'un lien `mailto:` simple.
 - Dépendances : `npm audit` ne signale rien. Les liens externes de la barre du bas ont `rel="noopener"`.
 
-### 8. Expérience et design — à juger dans un navigateur
+### 8. Expérience et design — moyen
+
+- **Le tableau de vol déborde sur le dossier.** Quand on lit le ruban imprimé (le regard baissé sur la
+  planche), les étiquettes des planètes (« ENZBALL 31 100 km », « NEXUS ») et le bandeau orange « NEXUS
+  à portée : Entrée pour se mettre en orbite » restent affichés par-dessus le ruban et le panneau
+  d'aide, alors que les planètes sont cachées derrière la planche. Vu sur la capture du parcours ;
+  le code du tableau de vol (`flight/pilot.ts`) n'a pas été modifié par la refonte, le défaut lui est
+  donc antérieur.
+- **Le lien du code de Mercato** s'imprime aussi sur le ruban : « github.com/Engoat/footpoloy ».
 
 - **Le poids sur mobile** : 9,4 Mo sur une connexion mobile avant de voir le cockpit. Le lien « Voir le
   portfolio classique » est présent dès l'écran de chargement, ce qui limite le problème.
 - **L'allumage part seul au bout de 6 s** si l'écran de chargement ne l'a pas lancé
   (`cockpit/index.ts:204`).
 - **La durée des visites** (ta règle : environ 45 secondes) n'a pas été mesurée.
-- Le reste du design (lisibilité du cockpit, prise en main du pilotage, fluidité) ne peut pas être
-  jugé sans le voir tourner.
+- Ce qui marche bien à l'écran : la tour de contrôle lisible sur la vitre, avec son compteur d'étapes
+  et son bouton « Suivant » ; la carte de chaque projet à côté de la planète ; le portfolio classique
+  net, au bleu Klein de la marque, sans débordement sur mobile.
 
 ### 9. Outillage, CI et documentation — résolu par la remise à niveau
 
@@ -191,30 +212,24 @@ Node 24 partout, README à jour.
 | Canevas peints pour les planètes                       | Léger et fidèle aux projets.                                |
 | Blender pour l'usure (`tools/bake_wear.py`)            | Beau rendu, mais 8 Mo non compressés.                       |
 | Vite 8, TypeScript 6.0, ESLint, Prettier, knip, Vitest | En place, alignés sur les 4 autres projets.                 |
-| Tests                                                  | Seulement les parties pures ; pas de parcours navigateur.   |
+| Tests                                                  | Parties pures en unitaire ; parcours navigateur hors dépôt. |
 
-## Fichiers à supprimer — à valider
+## Fichiers supprimés
 
-Rien n'a été supprimé sans ton accord, sauf le code mort signalé par knip (`SKILL_LINES`,
-`SLIP_KEYS`, un type inutilisé). Hors git, sur ton disque :
-
-| Fichier                | Poids  | Pourquoi                                                     |
-| ---------------------- | ------ | ------------------------------------------------------------ |
-| `scratch/wear-old/`    | 7,8 Mo | ancienne version des matières usées (11 décembre), remplacée |
-| `scratch/wear-in.glb`  | 5,6 Mo | export intermédiaire pour Blender, se refait avec `?export`  |
-| `tsconfig.tsbuildinfo` | 14 Ko  | reste d'un ancien build, plus produit                        |
-
-Je propose de **garder** `tools/hands-orig/` : ce sont les modèles d'origine que
-`tools/smooth_hands.py` lisse.
+Avec ton accord (2026-12-16), hors git : `scratch/wear-old/` (7,8 Mo, ancienne usure),
+`scratch/wear-in.glb` (5,6 Mo, se refait avec `?export`) et `tsconfig.tsbuildinfo`. Gardé :
+`tools/hands-orig/`, les modèles que `tools/smooth_hands.py` lisse. Dans le code, seul le code mort
+signalé par knip a été retiré (`SKILL_LINES`, `SLIP_KEYS`, un type inutilisé).
 
 ## Décisions qui te reviennent
 
-1. **Vérification dans un navigateur** (domaine 1) : il faut lancer un serveur local, ce que ta règle
-   n° 8 réserve à ta demande.
-2. **Textes de Mercato** (domaine 2) : je propose une réécriture sans les tests.
-3. **Compétences dans le cockpit** : mettre à jour `regles.md` (règle n° 6) ou les remettre.
-4. **Compression de `cockpit.glb`** (domaine 5) : un outil de plus dans `tools/`.
-5. **Découpage de `Ctx`** (domaine 3) : le plus gros chantier, utile surtout si le cockpit doit encore
+1. **Textes de Mercato** (domaine 2) : je propose une réécriture sans les tests.
+2. **Compétences dans le cockpit** : mettre à jour `regles.md` (règle n° 6) ou les remettre.
+3. **Tableau de vol sur le dossier** (domaine 8) : masquer les étiquettes des planètes quand elles
+   sont cachées par la planche.
+4. **Compression de `cockpit.glb`** et **mains non préchargées** (domaine 5).
+5. **Parcours navigateur dans le dépôt** (domaine 1).
+6. **Découpage de `Ctx`** (domaine 3) : le plus gros chantier, utile surtout si le cockpit doit encore
    grandir.
-6. **Suppression des fichiers listés ci-dessus.**
-7. **Pousser la branche `nettoyage`** et publier : seulement après le point 1.
+7. **Pousser la branche `nettoyage`** et publier : le parcours est vert, c'est possible dès que tu le
+   décides (idéalement après le point 1).
