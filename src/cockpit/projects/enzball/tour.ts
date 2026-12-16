@@ -3,8 +3,10 @@ import type { Hud } from "../../tours/hud";
 import type { TourScript } from "../types";
 
 /* La fiche d'Enzball reprend la vraie prévision de la journée 15 de 2026-27, figée le
-   9 décembre 2026 : Manchester City – Chelsea, 2,25 buts attendus contre 1,27, et la grille
-   des scores qui en découle. Les mesures sont celles de docs/prevision.md (2021-22 → 2025-26). */
+   9 décembre 2026, la dernière faite par Dixon-Coles : Manchester City – Chelsea, 2,25 buts
+   attendus contre 1,27, et la grille des scores qui en découle. Depuis la journée 16, un modèle
+   LightGBM en deux étapes prévoit les scores. Les mesures sont celles de docs/prevision.md
+   (test 2023-24 → 2025-26, 1 140 matchs ; la référence naïve est la moyenne de ses trois saisons). */
 const PL = {
   bleu: "#0c33ff",
   nuit: "#071a8f",
@@ -48,12 +50,20 @@ const score = (h: number, a: number) => poisson(LH, h) * poisson(LA, a) * tau(h,
 const pct = (p: number) => (p * 100).toFixed(1).replace(".", ",");
 const BRIEF = [
   {
+    nom: "Modèle",
+    text: "Depuis la journée 16, un modèle LightGBM en deux étapes prend le relais. Il prévoit d'abord les xG de chaque équipe à partir de sa forme, de son style de jeu et de son effectif, puis ses buts, avec sa finition et le gardien adverse. Le score annoncé : les buts attendus, arrondis.",
+  },
+  {
     nom: "Mesure",
-    text: "Testé journée par journée sur 2021-22 à 2025-26, avec les seuls matchs d'avant : bon résultat dans 53,7 % des matchs, et une log-loss du score de 2,967 contre 3,102 pour une référence naïve.",
+    text: "Évalué journée par journée sur 2023-24 à 2025-26, avec les seuls matchs d'avant : log-loss du score de 2,971, au niveau de Dixon-Coles (2,970) et devant une référence naïve (3,089). Entre les deux modèles, l'écart reste dans la marge du hasard.",
   },
   {
     nom: "Matchs",
     text: "Chaque match a sa fiche : compositions, statistiques des deux équipes, buts, cartons et changements minute par minute, arbitres.",
+  },
+  {
+    nom: "Analyses",
+    text: "Des analyses en plus : le classement mérité selon les xG, le bilan des entraîneurs et des gardiens, l'évolution d'une équipe match après match. La Liga y est aussi.",
   },
   {
     nom: "Explorateur",
@@ -118,23 +128,19 @@ export function createEnzballTour(ctx: Ctx, hud: Hud): TourScript {
       c.sources = k * 3;
     });
     await hud.say(
-      "Les données viennent de sources publiques et gratuites : le site officiel de la Premier League, Understat et Fantasy Premier League. Chaque réponse est archivée avant d'être lue.",
+      "Les données viennent de sources publiques et gratuites : le site officiel de la Premier League, ESPN et Fantasy Premier League. Understat, en panne depuis le 9 décembre 2026, a fourni l'historique des tirs. Chaque réponse est archivée avant d'être lue.",
     );
     if (!ok()) return false;
     await a;
-    a = anim(1.8, (k) => {
+    a = anim(1.0, (k) => {
       c.model = k;
-    });
-    await hud.say(
-      "Le modèle de Dixon-Coles donne à chaque club une force d'attaque et une force de défense, apprises sur 2 420 matchs. Un match vieux de 240 jours compte deux fois moins qu'un match d'hier.",
+    }).then(() =>
+      anim(2.2, (k) => {
+        c.grid = k;
+      }),
     );
-    if (!ok()) return false;
-    await a;
-    a = anim(2.2, (k) => {
-      c.grid = k;
-    });
     await hud.say(
-      "Pour Manchester City – Chelsea : 2,25 buts attendus contre 1,27. Victoire de City à 59 %, nul à 21 %, Chelsea à 20 %.",
+      "Exemple : la journée 15, la dernière prévue par Dixon-Coles. Pour Manchester City – Chelsea, 2,25 buts attendus contre 1,27. Victoire de City à 59 %, nul à 21 %, Chelsea à 20 %.",
     );
     if (!ok()) return false;
     await a;
@@ -216,34 +222,69 @@ export function createEnzballTour(ctx: Ctx, hud: Hud): TourScript {
     g.textBaseline = "middle";
     g.textAlign = "left";
     if (c.brief === 0) {
+      const box = (y: number, title: string, lines: string[]) => {
+        g.fillStyle = PL.ciel;
+        g.beginPath();
+        g.roundRect(ox + 18, y, w - 36, 118, 8);
+        g.fill();
+        g.fillStyle = PL.bleu;
+        g.font = font(700, 18);
+        g.fillText(title, ox + 32, y + 24);
+        g.fillStyle = PL.encre;
+        g.font = font(500, 15);
+        lines.forEach((t, i) => g.fillText(t, ox + 32, y + 56 + i * 24));
+      };
+      box(oy + 18, "1 · les xG de chaque équipe", [
+        "forme récente : xG et buts",
+        "style de jeu : statistiques Opta",
+        "effectif : valeur FPL du onze",
+      ]);
+      g.fillStyle = PL.doux;
+      g.font = font(700, 20);
+      g.textAlign = "center";
+      g.fillText("↓", ox + w / 2, oy + 152);
+      g.textAlign = "left";
+      box(oy + 168, "2 · les buts", [
+        "xG prévus à l'étape 1",
+        "finition : xGOT ÷ xG",
+        "gardien adverse : buts évités",
+      ]);
+      g.fillStyle = PL.encre;
+      g.font = font(700, 17);
+      g.fillText("Score annoncé : les buts attendus, arrondis", ox + 18, oy + 330);
+      g.fillStyle = PL.doux;
+      g.font = font(400, 15);
+      g.fillText("et les chances de marquer 0, 1, 2, 3 ou 4+ buts", ox + 18, oy + 358);
+    } else if (c.brief === 1) {
       g.fillStyle = PL.doux;
       g.font = font(600, 15);
       g.fillText("Log-loss du score : plus bas, c'est mieux", ox + 18, oy + 30);
       (
         [
-          ["Enzball", 2.967, PL.bleu],
-          ["Référence", 3.102, "#9aa0b8"],
+          ["LightGBM", 2.971, PL.bleu],
+          ["Dixon-Coles", 2.97, "#5b6fd6"],
+          ["Référence", 3.089, "#9aa0b8"],
         ] as const
       ).forEach(([n, v, col], i) => {
-        const y = oy + 64 + i * 56,
-          bw = ((v - 2.8) / 0.35) * (w - 230);
+        const y = oy + 60 + i * 50,
+          bw = ((v - 2.8) / 0.35) * (w - 250);
         g.fillStyle = PL.encre;
-        g.font = font(600, 17);
+        g.font = font(600, 16);
         g.fillText(n, ox + 18, y + 16);
         g.fillStyle = col;
-        g.fillRect(ox + 130, y, bw, 32);
+        g.fillRect(ox + 140, y, bw, 32);
         g.fillStyle = PL.encre;
-        g.font = font(600, 17);
-        g.fillText(v.toFixed(3).replace(".", ","), ox + 138 + bw, y + 16);
+        g.font = font(600, 16);
+        g.fillText(v.toFixed(3).replace(".", ","), ox + 148 + bw, y + 16);
       });
       g.fillStyle = PL.encre;
       g.font = font(700, 40);
-      g.fillText("53,7 %", ox + 18, oy + 230);
+      g.fillText("1 140 matchs", ox + 18, oy + 258);
       g.fillStyle = PL.doux;
       g.font = font(400, 16);
-      g.fillText("de bons résultats (1, N ou 2)", ox + 18, oy + 272);
-      g.fillText("sur 1 900 matchs, de 2021-22 à 2025-26", ox + 18, oy + 298);
-    } else if (c.brief === 1) {
+      g.fillText("de 2023-24 à 2025-26, chacun prévu", ox + 18, oy + 300);
+      g.fillText("avec les seuls matchs joués avant lui", ox + 18, oy + 326);
+    } else if (c.brief === 2) {
       g.fillStyle = PL.encre;
       g.font = font(700, 22);
       g.fillText("Fiche de match", ox + 18, oy + 34);
@@ -281,7 +322,27 @@ export function createEnzballTour(ctx: Ctx, hud: Hud): TourScript {
         g.font = font(500, 18);
         g.fillText(t, ox + 44, oy + 170 + i * 46);
       });
-    } else if (c.brief === 2) {
+    } else if (c.brief === 3) {
+      g.fillStyle = PL.encre;
+      g.font = font(700, 22);
+      g.fillText("Analyses", ox + 18, oy + 34);
+      [
+        "Classement mérité selon les xG",
+        "Bilan des entraîneurs",
+        "Bilan des gardiens",
+        "Évolution d'une équipe",
+      ].forEach((t, i) => {
+        g.fillStyle = PL.vert;
+        g.font = font(700, 18);
+        g.fillText("✓", ox + 18, oy + 94 + i * 46);
+        g.fillStyle = PL.encre;
+        g.font = font(500, 18);
+        g.fillText(t, ox + 44, oy + 94 + i * 46);
+      });
+      g.fillStyle = PL.doux;
+      g.font = font(400, 16);
+      g.fillText("La Liga aussi, à partir des données d'ESPN.", ox + 18, oy + 300);
+    } else if (c.brief === 4) {
       g.font = font(600, 16);
       let y = oy + 36;
       g.fillStyle = PL.doux;
@@ -378,7 +439,7 @@ export function createEnzballTour(ctx: Ctx, hud: Hud): TourScript {
     });
     if (c.sources > 0) {
       panel(g, lx, ly + 240, lw, 110);
-      ["Site officiel de la PL", "Understat", "Fantasy Premier League"].forEach((s, i) => {
+      ["Site officiel de la PL", "ESPN", "Fantasy Premier League"].forEach((s, i) => {
         if (c.sources < i + 0.3) return;
         const y = ly + 268 + i * 32;
         g.fillStyle = PL.vert;
@@ -458,7 +519,7 @@ export function createEnzballTour(ctx: Ctx, hud: Hud): TourScript {
 
   return {
     key: "enzball",
-    steps: 6 + BRIEF.length,
+    steps: 5 + BRIEF.length,
     reset() {
       c = fresh();
     },

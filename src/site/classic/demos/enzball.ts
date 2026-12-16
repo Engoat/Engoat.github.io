@@ -70,7 +70,7 @@ export const enzballDemo: Demo = {
   label:
     "La grille des scores de Manchester City – Chelsea, de 0-0 à 5-5, et les chances de victoire, nul et défaite.",
   steps: [
-    `Manchester City – Chelsea, journée 15 : le modèle attend ${fr(LH, 2)} buts de City et ${fr(LA, 2)} de Chelsea.`,
+    `Manchester City – Chelsea, journée 15, la dernière prévue par Dixon-Coles avant LightGBM : le modèle attend ${fr(LH, 2)} buts de City et ${fr(LA, 2)} de Chelsea.`,
     "Il en tire la probabilité de chaque score, de 0-0 à 5-5 : plus la case est foncée, plus le score est probable.",
     `Le score le plus probable est ${BEST.h}-${BEST.a}, à ${pct(BEST.p)}, devant ${TOP.slice(1, 3)
       .map((s) => `${s.h}-${s.a} (${pct(s.p)})`)

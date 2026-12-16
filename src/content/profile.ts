@@ -102,10 +102,10 @@ export const PROJECTS: Project[] = [
   {
     key: "enzball",
     name: "Enzball",
-    text: "Enzball calcule la probabilité de chaque score pour chaque match de Premier League, avec un modèle de Dixon-Coles. Pour chaque match, il affiche les buts attendus, les chances de victoire, de nul et de défaite, et les scores les plus probables.",
-    slip: "Prévision des scores de Premier League (Dixon-Coles), figée avant chaque journée.",
+    text: "Enzball prévoit le score de chaque match de Premier League, une journée après l'autre. Depuis la journée 16, un modèle LightGBM en deux étapes prévoit d'abord les xG de chaque équipe (forme, style de jeu, effectif), puis ses buts (finition, gardien adverse) ; Dixon-Coles, utilisé jusqu'à la journée 15, reste comme point de comparaison. Chaque prévision est figée avant le premier coup d'envoi. Autour, une plateforme statistique privée : fiche de chaque match, classement mérité selon les xG, bilan des entraîneurs et des gardiens, évolution d'une équipe sur la saison, explorateur sans code, et la Liga.",
+    slip: "Prévision des scores de Premier League (LightGBM en deux étapes) et plateforme statistique privée.",
     repo: `${GITHUB}/enzball`,
-    stack: ["Python", "pandas", "Polars", "DuckDB", "FastAPI", "React", "TypeScript"],
+    stack: ["Python", "pandas", "Polars", "LightGBM", "DuckDB", "FastAPI", "React", "TypeScript"],
     color: "#0c33ff",
     icon: false,
     shot: {
