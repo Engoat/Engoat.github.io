@@ -74,7 +74,7 @@ export const PROJECTS: Project[] = [
   {
     key: "nexus",
     name: "Nexus",
-    text: "Atelier d'algorithmes de graphes et de files d'attente : on dessine un graphe, on choisit un algorithme parmi huit et on le suit étape par étape. Un second atelier simule une file d'attente et en calcule les mesures.",
+    text: "Nexus déroule les algorithmes de graphes étape par étape sur un graphe qu'on dessine soi-même, en montrant l'état de chaque structure à chaque étape. Huit algorithmes sont proposés, dont Dijkstra, Bellman-Ford, Prim et Kruskal. Un second atelier simule une file d'attente devant des guichets et calcule le temps d'attente moyen.",
     slip: "Atelier pour apprendre les algorithmes de graphes (8 algorithmes) et simuler des files d'attente.",
     repo: `${GITHUB}/nexus`,
     stack: ["TypeScript", "React", "Vite"],
@@ -88,7 +88,7 @@ export const PROJECTS: Project[] = [
   {
     key: "crible",
     name: "Crible",
-    text: "Contrôle de la qualité d'un fichier CSV ou Excel, dans le navigateur : on écrit des règles (douze types), on remonte aux lignes en défaut et on exporte un rapport. Des contrôles pour le machine learning (fuite de cible, écart entre entraînement et test) complètent l'outil.",
+    text: "Crible vérifie un fichier CSV ou Excel à partir de règles qu'on écrit (valeur obligatoire, unicité, plage, format…) et montre chaque ligne qui les enfreint. Le fichier ne quitte pas le navigateur, même avec plusieurs millions de lignes. Le résultat s'exporte en rapport.",
     slip: "Contrôle de la qualité d'un fichier CSV ou Excel : règles, lignes en défaut, rapport.",
     repo: `${GITHUB}/crible`,
     stack: ["TypeScript", "React", "Vite", "DuckDB-WASM", "SheetJS"],
@@ -102,7 +102,7 @@ export const PROJECTS: Project[] = [
   {
     key: "enzball",
     name: "Enzball",
-    text: "Prévision du score de chaque match de Premier League, et plateforme de statistiques depuis 2020-21. Un modèle de Dixon-Coles, réglé sur les seuls matchs déjà joués, donne la probabilité de chaque score. Chaque prévision est figée et signée avant le premier coup d'envoi de la journée. Les données collectées restent privées : seul le code est public.",
+    text: "Enzball calcule la probabilité de chaque score pour chaque match de Premier League, avec un modèle de Dixon-Coles. Pour chaque match, il affiche les buts attendus, les chances de victoire, de nul et de défaite, et les scores les plus probables.",
     slip: "Prévision des scores de Premier League (Dixon-Coles), figée avant chaque journée.",
     repo: `${GITHUB}/enzball`,
     stack: ["Python", "pandas", "Polars", "DuckDB", "FastAPI", "React", "TypeScript"],
@@ -116,7 +116,7 @@ export const PROJECTS: Project[] = [
   {
     key: "mercato",
     name: "Mercato",
-    text: "Jeu de plateau de football pour 2 à 6 joueurs sur le même écran. On achète des clubs, on y construit des centres d'entraînement puis un stade, on vend jusqu'à 49 % d'un club en parts, on prête de l'argent aux autres joueurs. Le moteur des règles est séparé de l'interface : avec les mêmes dés, une partie se rejoue à l'identique.",
+    text: "Mercato est un jeu de plateau de football pour 2 à 6 joueurs sur un même écran. On achète des clubs, on y construit des centres d'entraînement puis un stade, et on encaisse les loyers. On peut aussi vendre des parts de ses clubs et prêter de l'argent aux autres joueurs.",
     slip: "Jeu de plateau de football, 2 à 6 joueurs : clubs, stades, parts et prêts entre joueurs.",
     repo: `${GITHUB}/footpoloy`,
     stack: ["TypeScript", "React", "Vite", "Tailwind CSS"],

@@ -5,25 +5,26 @@ import { CaptionBar } from "../site/caption/CaptionBar";
 import { KeyboardNav } from "../site/keyboard/KeyboardNav";
 import { ClassicSite } from "../site/classic/ClassicSite";
 import { useCockpit } from "./useCockpit";
+import { CLASSIC, isClassicHash } from "../site/classic/hash";
 
 /* L'application : le cockpit 3D (moteur three.js, monté une fois) et, autour de lui,
    l'interface en React — écran de chargement, barre du bas, commandes au clavier et
    portfolio classique. Le moteur parle à la page par le pont « ui » (cockpit/bridge.ts). */
 
-const CLASSIC = "#classique";
-
 export function App() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // arrivé par l'adresse #classique : la 3D n'est téléchargée que si on la demande
-  const [want3d, setWant3d] = useState(() => location.hash !== CLASSIC);
-  const [siteOpen, setSiteOpen] = useState(() => location.hash === CLASSIC);
+  const [want3d, setWant3d] = useState(() => !isClassicHash(location.hash));
+  const [siteOpen, setSiteOpen] = useState(() => isClassicHash(location.hash));
   const openSite = useCallback(() => setSiteOpen(true), []);
   const cockpit = useCockpit(canvasRef, want3d, openSite);
   const { view, act: send, boot, siteClosed } = cockpit;
 
   // l'adresse suit la page affichée : #classique se partage tel quel
   useEffect(() => {
-    const url = location.pathname + location.search + (siteOpen ? CLASSIC : "");
+    // #classique/<projet> reste tel quel tant que le portfolio classique est ouvert
+    const hash = siteOpen ? (isClassicHash(location.hash) ? location.hash : CLASSIC) : "";
+    const url = location.pathname + location.search + hash;
     if (url !== location.pathname + location.search + location.hash) history.replaceState(null, "", url);
   }, [siteOpen]);
 

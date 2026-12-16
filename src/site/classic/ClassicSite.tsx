@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { EMAIL, GITHUB, LINKEDIN, PERSON, PROJECTS, SKILLS, bare } from "../../content/profile";
 import { OrbitLogo } from "./OrbitLogo";
 import { ProjectCard } from "./ProjectCard";
+import { ProjectToc } from "./ProjectToc";
+import { projectAnchor, projectInHash } from "./hash";
 
 /* Le portfolio classique : ce qui sort du cockpit au bouton ÉJECTION (ou de l'écran de
    chargement, ou directement par l'adresse #classique). Une page qui défile, pour lire
@@ -30,7 +32,11 @@ export function ClassicSite({ open, onClose, closeLabel }: Props) {
       const id = requestAnimationFrame(() =>
         requestAnimationFrame(() => {
           setVisible(true);
-          if (page.current) page.current.scrollTop = 0;
+          // arrivé par #classique/<projet> : directement sur ce projet, sinon en haut
+          const target = projectInHash(location.hash);
+          const el = target ? page.current?.querySelector(`#${projectAnchor(target)}`) : null;
+          if (el) el.scrollIntoView();
+          else if (page.current) page.current.scrollTop = 0;
           title.current?.focus({ preventScroll: true });
         }),
       );
@@ -44,7 +50,8 @@ export function ClassicSite({ open, onClose, closeLabel }: Props) {
   useEffect(() => {
     if (!open || !onClose) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      // Échap ferme d'abord la capture agrandie, si elle est ouverte
+      if (e.key === "Escape" && !document.querySelector("dialog[open]")) onClose();
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
@@ -111,6 +118,7 @@ export function ClassicSite({ open, onClose, closeLabel }: Props) {
         <h2 id="site-projets" className="site__kicker">
           Projets
         </h2>
+        <ProjectToc page={page} />
         {PROJECTS.map((p) => (
           <ProjectCard key={p.key} project={p} />
         ))}

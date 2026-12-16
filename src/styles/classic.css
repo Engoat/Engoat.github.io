@@ -217,30 +217,6 @@
   padding: 3px 8px;
   background: var(--card);
 }
-.site__shot {
-  margin: 0;
-  border: 1px solid var(--line);
-  border-top: 4px solid var(--brand);
-  border-radius: 6px;
-  overflow: hidden;
-  background: var(--card);
-}
-.site__shot img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.site__project-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 16px 40px;
-  align-items: start;
-  margin-top: 22px;
-}
-.site__project-body p {
-  margin: 0;
-  max-width: 62ch;
-}
 .site__repo {
   font:
     500 14px "IBM Plex Mono",
@@ -248,6 +224,181 @@
   color: var(--klein) !important;
   text-underline-offset: 4px;
   white-space: nowrap;
+}
+
+/* le sommaire des projets, collé sous la barre ; le projet à l'écran est marqué de sa couleur */
+.site__toc {
+  position: sticky;
+  top: 58px;
+  z-index: 1;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 0 0 48px;
+  padding: 10px 0;
+  background: color-mix(in oklch, var(--paper) 92%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+}
+.site__toc a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  font:
+    600 13px "IBM Plex Mono",
+    monospace;
+  text-decoration: none;
+  color: var(--ink-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 14px 6px 10px;
+  background: var(--card);
+}
+.site__toc a::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+.site__toc a:hover,
+.site__toc a[aria-current="true"] {
+  color: var(--ink);
+  border-color: var(--brand);
+}
+.site__toc a[aria-current="true"] {
+  box-shadow: inset 0 -3px 0 var(--brand);
+}
+.site__project {
+  scroll-margin-top: 130px;
+}
+.site__project-text {
+  font-size: 19px;
+  line-height: 1.55;
+  max-width: 64ch;
+  margin: 0 0 26px;
+}
+
+/* la démo vivante : le dessin, puis l'étape, sa phrase et le bouton */
+.demo {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--brand);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--card);
+}
+.demo__view {
+  overflow-x: auto;
+}
+.demo__canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.demo__bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--line);
+}
+.demo__count {
+  font:
+    600 13px "IBM Plex Mono",
+    monospace;
+  color: var(--brand);
+  white-space: nowrap;
+}
+.demo__caption {
+  font-size: 16px;
+  line-height: 1.45;
+}
+.demo__next {
+  font:
+    600 14px "IBM Plex Mono",
+    monospace;
+  color: #fff;
+  background: var(--ink);
+  border: none;
+  border-radius: 4px;
+  padding: 10px 16px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.demo__next:hover {
+  background: var(--klein);
+}
+
+/* la vraie capture, en vignette, et agrandie au clic */
+.site__project-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 18px;
+}
+.site__thumb {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink-2);
+  font:
+    500 14px "IBM Plex Mono",
+    monospace;
+  cursor: zoom-in;
+}
+.site__thumb img {
+  width: 160px;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.site__thumb:hover span {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.site__lightbox {
+  width: min(1360px, 94vw);
+  max-height: 94vh;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink);
+}
+.site__lightbox::backdrop {
+  background: oklch(0.15 0.05 264 / 0.85);
+}
+.site__lightbox img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.site__lightbox p {
+  margin: 0;
+  padding: 14px 18px 0;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.site__lightbox-close {
+  margin: 14px 18px 18px;
+  font:
+    600 14px "IBM Plex Mono",
+    monospace;
+  color: #fff;
+  background: var(--ink);
+  border: none;
+  border-radius: 4px;
+  padding: 10px 16px;
+  cursor: pointer;
 }
 
 .site__skills {
@@ -343,8 +494,27 @@
     margin-left: 0;
     width: 100%;
   }
-  .site__project-body {
-    grid-template-columns: 1fr;
+  .site__toc {
+    top: 52px;
+    margin-bottom: 32px;
+  }
+  .site__project-text {
+    font-size: 17px;
+  }
+  .demo__canvas {
+    width: 720px;
+    max-width: none;
+  }
+  .demo__bar {
+    grid-template-columns: auto 1fr;
+  }
+  .demo__caption {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 15px;
+  }
+  .demo__next {
+    justify-self: end;
   }
   .site__skills {
     grid-template-columns: 1fr;
