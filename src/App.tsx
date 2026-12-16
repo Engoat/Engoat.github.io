@@ -5,6 +5,7 @@ import { Loading } from "./ui/Loading";
 import { CaptionBar } from "./ui/CaptionBar";
 import { KeyboardNav } from "./ui/KeyboardNav";
 import { ClassicSite } from "./ui/ClassicSite";
+import { required } from "./lib/required";
 
 /* L'application : le cockpit 3D (moteur three.js, monté une fois) et, autour de lui,
    l'interface en React — écran de chargement, barre du bas, commandes au clavier et
@@ -30,7 +31,7 @@ export function App() {
     let cancelled = false;
     import("./engine")
       .then(({ createCockpit }) =>
-        createCockpit(canvasRef.current!, {
+        createCockpit(required(canvasRef.current, "canevas du cockpit"), {
           setCaption,
           openSite: () => setSiteOpen(true),
           announce: setVoice,

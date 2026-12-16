@@ -4,6 +4,7 @@ import type { ProjectKey } from "../../content/profile";
 import { PROJECTS } from "../../content/profile";
 import { paintCrible, paintEnzball, paintFootpoloy, paintNexus } from "./painters";
 import { GLSL_NOISE } from "./noise.glsl";
+import { required } from "../../lib/required";
 
 /** direction initiale du soleil dans les shaders (recalculée à chaque image pour chaque planète) */
 export const SUN_DIR = new THREE.Vector3(-0.95, 0.35, 0.12).normalize();
@@ -259,7 +260,7 @@ function makePlanet(space: THREE.Group, ctx: Ctx, key: ProjectKey): Planet {
     map = skyMap(ctx, key);
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), surfaceMaterial(map, spec.look));
   const shell = new THREE.Mesh(new THREE.SphereGeometry(1.035, 96, 64), atmosphereMaterial(spec.look));
-  shell.raycast = () => {}; // la couronne ne bloque pas les clics sur la planète
+  shell.raycast = () => undefined; // la couronne ne bloque pas les clics sur la planète
   mesh.add(shell);
   const home = orbitPoint(o.r, o.phase, o.inc, new THREE.Vector3());
   mesh.position.copy(home);
@@ -297,7 +298,7 @@ function makeSun() {
   );
   const c = document.createElement("canvas");
   c.width = c.height = 256;
-  const x = c.getContext("2d")!,
+  const x = required(c.getContext("2d"), "dessin du soleil"),
     grad = x.createRadialGradient(128, 128, 0, 128, 128, 128);
   grad.addColorStop(0, "rgba(255,244,215,1)");
   grad.addColorStop(0.14, "rgba(255,222,160,.9)");
@@ -334,7 +335,7 @@ export function buildSpace(ctx: Ctx) {
   ctx.space = space;
   ctx.planets = {};
   for (const p of PROJECTS) ctx.planets[p.key] = makePlanet(space, ctx, p.key);
-  ctx.planet = (key) => ctx.planets[key]!;
+  ctx.planet = (key) => required(ctx.planets[key], `planète ${key}`);
 
   /** à chaque image : les planètes avancent sur leur orbite (sauf celle qu'on visite) */
   ctx.systemUpdate = (dt) => {
@@ -347,7 +348,7 @@ export function buildSpace(ctx: Ctx) {
   /** on se met en orbite : la planète s'arrête ; en orbite, elle est au centre du hublot, à une
       distance qui lui donne toujours la même taille apparente (repère de la cabine) */
   ctx.freezePlanet = (key) => {
-    const p = ctx.planets[key]!;
+    const p = ctx.planet(key);
     p.frozen = true;
     p.approach
       .set(0.04, 0.12, -1)
@@ -355,19 +356,19 @@ export function buildSpace(ctx: Ctx) {
       .multiplyScalar((52 * p.radius) / 21);
   };
   ctx.releasePlanet = (key) => {
-    ctx.planets[key]!.frozen = false;
+    ctx.planet(key).frozen = false;
   };
 
   /** la carte détaillée : fabriquée quand on s'approche, libérée au retour */
   ctx.detailPlanet = (key) => {
-    const p = ctx.planets[key]!;
+    const p = ctx.planet(key);
     if (p.detail) return;
     p.detail = paintedMap(ctx, key, 4096, 2048);
     ctx.renderer.initTexture(p.detail); // l'envoi à la carte graphique se fait ici, pas à l'affichage
     p.mesh.material.uniforms.map.value = p.detail;
   };
   ctx.lightPlanet = (key) => {
-    const p = ctx.planets[key]!;
+    const p = ctx.planet(key);
     if (!p.detail) return;
     p.mesh.material.uniforms.map.value = p.map;
     p.detail.dispose();

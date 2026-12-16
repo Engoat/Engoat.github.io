@@ -24,7 +24,7 @@ function nexusGraph(W: number, H: number) {
       .sort((p, q) => p[1] - q[1])
       .slice(0, 2)
       .forEach(([j]) => {
-        const key = Math.min(i, j) + "-" + Math.max(i, j);
+        const key = `${Math.min(i, j)}-${Math.max(i, j)}`;
         if (!seen.has(key)) {
           seen.add(key);
           edges.push([i, j]);

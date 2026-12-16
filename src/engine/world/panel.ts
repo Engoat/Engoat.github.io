@@ -308,14 +308,14 @@ export function buildPanel(ctx: Ctx) {
     );
     led.position.set(-0.026, 0.002, 0.0012);
     g.add(led);
-    ctx.switchGlow.leds.push(led.material as THREE.MeshStandardMaterial);
+    ctx.switchGlow.leds.push(led.material);
     const bague = new THREE.Mesh(
       new THREE.TorusGeometry(0.0172, 0.0012, 8, 40),
       mat(0x2a1500, 0.4, 0, { emissive: 0xffa53a, emissiveIntensity: 0.5 }),
     );
     bague.position.z = 0.0008;
     g.add(bague);
-    ctx.switchGlow.leds.push(bague.material as THREE.MeshStandardMaterial);
+    ctx.switchGlow.leds.push(bague.material);
     hitbox(g, "lights", 0.05, 0.06, 0.05, "toggle", lever).cap.position.set(0, 0.006, 0.02);
   }
   {
@@ -428,7 +428,7 @@ export function updatePanel(ctx: Ctx, t: number, dt: number) {
   for (const b of Object.values(ctx.buttons)) {
     if (b.kind) continue;
     b.cap.position.z += ((b.depth ? 0.016 : 0.024) - b.cap.position.z) * Math.min(1, dt * 30);
-    let glow = b.on || power.lamp === b.key ? 2.4 : night.k * 0.32 * power.k;
+    const glow = b.on || power.lamp === b.key ? 2.4 : night.k * 0.32 * power.k;
     b.capMat.emissiveIntensity += (glow - b.capMat.emissiveIntensity) * Math.min(1, dt * 8);
   }
   // en vol, l'éjection respire doucement : capot qui s'éclaire, halo rouge sur la planche

@@ -4,6 +4,7 @@ import type { Ctx } from "../types";
 import { mat } from "../util/textures";
 import { shadowy } from "../util/geometry";
 import { ORBIT_TILT, SPIN, planetName, planetRadius, skyMap } from "./space";
+import { required } from "../../lib/required";
 
 /* La maquette : un planétaire qui sort de l'intérieur de la planche quand on appuie sur le
    gros bouton. Deux volets glissent, un mât chromé monte avec ses anneaux d'orbite, et des
@@ -155,8 +156,10 @@ export function buildOrrery(ctx: Ctx) {
   paint.clipShadows = true;
   const seen = new Set<THREE.Material>();
   rise.traverse((o) => {
-    const m = (o as THREE.Mesh).material as THREE.Material | undefined;
-    if (!m || seen.has(m) || (m as THREE.MeshBasicMaterial).opacity === 0) return;
+    // objects with a list of materials are left unclipped, as they always were
+    const m =
+      "material" in o && !Array.isArray(o.material) ? (o.material as THREE.Material | undefined) : undefined;
+    if (!m || seen.has(m) || m.opacity === 0) return;
     seen.add(m);
     m.clippingPlanes = [plane];
     m.clipShadows = true;
@@ -189,7 +192,7 @@ export function buildOrrery(ctx: Ctx) {
       m.arm.position.copy(d).multiplyScalar(0.5);
       m.arm.quaternion.setFromUnitVectors(Y, d.normalize());
       m.sphere.rotation.y += dt * SPIN;
-      m.label.parent!.getWorldQuaternion(qp);
+      required(m.label.parent, "support de l’étiquette").getWorldQuaternion(qp);
       m.label.quaternion.copy(qp.invert()).multiply(camera.quaternion);
     }
   }

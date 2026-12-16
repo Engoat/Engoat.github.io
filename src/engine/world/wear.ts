@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { Ctx } from "../types";
+import { isMesh } from "../util/three";
 
 /* Matières usées, calculées dans Blender (scratch/bake_wear.py) :
    - les pièces fixes peintes ou métalliques partent dans Blender, qui biseaute leurs
@@ -16,10 +17,9 @@ const WORN = new Set(["paint", "paintDark", "frame", "bezel", "black", "chrome",
 function wearable(ctx: Ctx) {
   const out: THREE.Mesh[] = [];
   ctx.cockpit.updateMatrixWorld(true);
-  ctx.cockpit.traverse((o) => {
-    const m = o as THREE.Mesh;
-    if (!m.isMesh || Array.isArray(m.material) || m.userData.moving) return;
-    if (WORN.has((m.material as THREE.Material).name)) out.push(m);
+  ctx.cockpit.traverse((m) => {
+    if (!isMesh(m) || Array.isArray(m.material) || (m.userData as { moving?: boolean }).moving) return;
+    if (WORN.has(m.material.name)) out.push(m);
   });
   return out;
 }
@@ -87,9 +87,8 @@ export async function applyWear(ctx: Ctx) {
     worn.set(name, w);
   }
   const replaced = wearable(ctx);
-  gltf.scene.traverse((o) => {
-    const m = o as THREE.Mesh;
-    if (!m.isMesh) return;
+  gltf.scene.traverse((m) => {
+    if (!isMesh(m)) return;
     const w = worn.get((m.material as THREE.Material).name);
     if (!w) return;
     m.material = w;

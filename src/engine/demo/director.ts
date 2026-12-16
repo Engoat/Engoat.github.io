@@ -5,6 +5,7 @@ import { createNexusDemo } from "./nexus";
 import { createCribleDemo } from "./crible";
 import { createEnzballDemo } from "./enzball";
 import { createFootpoloyDemo } from "./footpoloy";
+import { required } from "../../lib/required";
 
 /** ce qu'une démo de projet doit fournir au metteur en scène */
 export interface DemoScript {
@@ -57,7 +58,7 @@ export function createDirector(ctx: Ctx, hooks: DirectorHooks) {
           },
         ]
       : [{ kind: "button", label: "Passer la visite", onClick: finish }];
-    items.push({ kind: "button", label: "Reprendre le vol", onClick: hooks.back });
+    items.push({ kind: "button", label: "Reprendre le vol", onClick: () => hooks.back() });
     ctx.ui.setCaption(items);
   }
 
@@ -96,7 +97,10 @@ export function createDirector(ctx: Ctx, hooks: DirectorHooks) {
     hud.state.title = name(s.target);
     hud.state.steps = 0; // plus de compteur ni de « Suivant »
     hud.state.dirty = true;
-    const pretty = PROJECTS.find((p) => p.key === s.target)!.name;
+    const pretty = required(
+      PROJECTS.find((p) => p.key === s.target),
+      `projet ${s.target}`,
+    ).name;
     void hud.say(`Atterrissage accordé. Bon séjour sur ${pretty}.`, false);
     caption(true);
   }

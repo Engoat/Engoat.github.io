@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 import { createPainter, type ToPainter } from "./painter";
+import { required } from "../../lib/required";
 
 /* Le worker de l'écran de chargement : il reçoit le canevas (OffscreenCanvas) et dessine
    sans dépendre du fil principal, occupé à construire le cockpit. */
@@ -26,7 +27,7 @@ self.onmessage = async (e: MessageEvent<ToPainter & { fontUrl?: string }>) => {
       /* police de secours */
     }
   }
-  const g = canvas.getContext("2d")!;
+  const g = required(canvas.getContext("2d"), "dessin du chargement");
   painter = createPainter(
     g,
     (w, h) => {

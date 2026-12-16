@@ -1,13 +1,12 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { CaptionItem } from "../engine/types";
 
 /* La barre du bas : ce que le cockpit propose à l'instant (liens du dossier, adresse à
    copier, « Passer la visite »…). Elle garde son dernier contenu pendant qu'elle s'efface. */
 export function CaptionBar({ items }: { items: CaptionItem[] | null }) {
   const [shown, setShown] = useState<CaptionItem[]>([]);
-  useEffect(() => {
-    if (items) setShown(items);
-  }, [items]);
+  // adjusting state while rendering: React re-renders at once, without an extra commit
+  if (items && items !== shown) setShown(items);
   return (
     <div className="caption" data-on={!!items} role="status" aria-live="polite">
       {shown.map((it, i) => {

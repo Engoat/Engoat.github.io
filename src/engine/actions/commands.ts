@@ -1,4 +1,4 @@
-import type { Ctx } from "../types";
+import type { Button, Ctx } from "../types";
 import type { ProjectKey } from "../../content/profile";
 import type { Slip } from "./slip";
 import type { Flight } from "./flight";
@@ -41,7 +41,7 @@ export function createCommands(ctx: Ctx, slip: Slip, flight: Flight, orrery: Orr
 
   const tearOpenSlip = async () => {
     if (!slip.state.open) return;
-    const b = ctx.buttons[slip.state.open];
+    const b = ctx.buttons[slip.state.open] as Button | undefined;
     if (b && !b.kind) b.on = false;
     await slip.tear();
   };
@@ -49,7 +49,7 @@ export function createCommands(ctx: Ctx, slip: Slip, flight: Flight, orrery: Orr
   /** PLANÈTES : en vol, sort ou rentre la maquette (la carte du système) ; en orbite, on repart */
   async function planetes() {
     await pressButton(ctx, "planetes");
-    const b = ctx.buttons["planetes"];
+    const b = ctx.buttons.planetes;
     if (flight.state.state === "there") {
       await tearOpenSlip();
       await flight.undock();
@@ -90,7 +90,7 @@ export function createCommands(ctx: Ctx, slip: Slip, flight: Flight, orrery: Orr
       flight.engage(key);
       return;
     }
-    const b = ctx.buttons["planetes"];
+    const b = ctx.buttons.planetes;
     if (!b.kind) b.on = false;
     void orrery.close();
     await flight.dock(key);

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { Ctx, Hand, Pose, PoseName, RestPose } from "../types";
+import { isBone, isMesh } from "../util/three";
 import { mat, seeded } from "../util/textures";
 import { shadowy } from "../util/geometry";
 import { ease } from "../util/tween";
@@ -167,9 +168,9 @@ export function buildHands(ctx: Ctx, gltfRight: GLTF, gltfLeft: GLTF) {
     const model = gltf.scene;
     const bones: Record<string, THREE.Bone> = {};
     model.traverse((o) => {
-      if ((o as THREE.Bone).isBone) bones[o.name] = o as THREE.Bone;
-      const m = o as THREE.Mesh;
-      if (m.isMesh) {
+      if (isBone(o)) bones[o.name] = o;
+      const m = o;
+      if (isMesh(m)) {
         m.material = gloveMat;
         m.castShadow = true;
         m.receiveShadow = true;

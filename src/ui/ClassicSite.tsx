@@ -39,9 +39,10 @@ export function ClassicSite({ open, onClose, closeLabel }: Props) {
   const title = useRef<HTMLHeadingElement>(null);
 
   // la page monte depuis le bas (on vient d'être éjecté), et redescend au retour
+  if (open && !mounted) setMounted(true);
+  if (!open && visible) setVisible(false);
   useEffect(() => {
     if (open) {
-      setMounted(true);
       const id = requestAnimationFrame(() =>
         requestAnimationFrame(() => {
           setVisible(true);
@@ -51,7 +52,6 @@ export function ClassicSite({ open, onClose, closeLabel }: Props) {
       );
       return () => cancelAnimationFrame(id);
     }
-    setVisible(false);
     const id = setTimeout(() => setMounted(false), 700);
     return () => clearTimeout(id);
   }, [open]);
@@ -67,27 +67,27 @@ export function ClassicSite({ open, onClose, closeLabel }: Props) {
   }, [open, onClose]);
 
   // les liens du menu font défiler la page elle-même (elle a sa propre barre de défilement)
-  const go = (id: string) => (e: React.MouseEvent) => {
+  const go = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
-    page.current?.querySelector(`#${id}`)?.scrollIntoView({ behavior: "smooth" });
+    page.current?.querySelector(e.currentTarget.hash)?.scrollIntoView({ behavior: "smooth" });
   };
 
   if (!mounted) return null;
   return (
     <div ref={page} className="site" data-on={visible} role="region" aria-label="Portfolio classique">
       <header className="site__bar">
-        <a className="site__brand" href="#haut" onClick={go("haut")}>
+        <a className="site__brand" href="#haut" onClick={go}>
           <Orbit className="site__brand-logo" />
           <span>{PERSON.name}</span>
         </a>
         <nav className="site__nav" aria-label="Sections">
-          <a href="#projets" onClick={go("projets")}>
+          <a href="#projets" onClick={go}>
             Projets
           </a>
-          <a href="#competences" onClick={go("competences")}>
+          <a href="#competences" onClick={go}>
             Compétences
           </a>
-          <a href="#contact" onClick={go("contact")}>
+          <a href="#contact" onClick={go}>
             Contact
           </a>
         </nav>
@@ -109,7 +109,7 @@ export function ClassicSite({ open, onClose, closeLabel }: Props) {
           </p>
           <p className="site__profile">{PERSON.profile}</p>
           <p className="site__actions">
-            <a className="site__btn site__btn--white" href="#projets" onClick={go("projets")}>
+            <a className="site__btn site__btn--white" href="#projets" onClick={go}>
               Voir les projets
             </a>
             <a className="site__btn site__btn--line" href={GITHUB}>

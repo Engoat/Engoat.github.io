@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { Ctx } from "../types";
+import { required } from "../../lib/required";
 
 export function wrapLines(g: CanvasRenderingContext2D, text: string, maxW: number) {
   const out: string[] = [];
@@ -111,7 +112,7 @@ export function createHud(ctx: Ctx) {
   }
 
   function draw(card: ((g: CanvasRenderingContext2D, W: number) => void) | null) {
-    const g = canvas.getContext("2d")!,
+    const g = required(canvas.getContext("2d"), "dessin de la tour"),
       W = canvas.width,
       H = canvas.height;
     g.clearRect(0, 0, W, H);

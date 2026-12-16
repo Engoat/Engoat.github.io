@@ -287,7 +287,7 @@ export function createEnzballDemo(ctx: Ctx, hud: Hud): DemoScript {
       g.fillStyle = PL.doux;
       g.fillText("Les matchs…", ox + 18, y);
       y += 46;
-      let x = ox + 18 + chip(g, ox + 18, y, "joués à domicile") + 12;
+      const x = ox + 18 + chip(g, ox + 18, y, "joués à domicile") + 12;
       g.fillStyle = PL.bleu;
       g.font = font(700, 15);
       g.fillText("ET", x, y);
@@ -469,7 +469,9 @@ export function createEnzballDemo(ctx: Ctx, hud: Hud): DemoScript {
     stop() {
       c = fresh();
     },
-    update() {},
+    update() {
+      // nothing moves on its own in this tour
+    },
     drawCard,
   };
 }

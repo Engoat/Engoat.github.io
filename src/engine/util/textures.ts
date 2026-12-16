@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { required } from "../../lib/required";
 
 export type Draw = (g: CanvasRenderingContext2D, w: number, h: number) => void;
 
@@ -13,7 +14,7 @@ export class TextureFactory {
     c.height = h;
     /* dessin sur le processeur (willReadFrequently) : un canevas accéléré remet son
        dessin à plus tard, au processus graphique, qui figeait alors tout l'affichage */
-    const g = c.getContext("2d", { willReadFrequently: true })!;
+    const g = required(c.getContext("2d", { willReadFrequently: true }), "dessin d’une texture");
     draw(g, w, h);
     const t = new THREE.CanvasTexture(c);
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;

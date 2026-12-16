@@ -25,7 +25,7 @@ export class Animator {
   }
 
   wait(s: number) {
-    return this.tween(s, () => {});
+    return this.tween(s, () => undefined);
   }
 
   /** termine d'un coup toutes les animations en cours (bouton « Suivant » des visites) */

@@ -16,7 +16,7 @@ import { KM, NEAR, type Flight } from "./flight";
 
 /* peu de touches : A accélère, R recule, les flèches tournent. Les lettres sont lues par leur
    caractère (e.key), pas par leur place : A est A en AZERTY comme en QWERTY. */
-const KEYS: Record<string, [keyof Flight["state"]["input"], number]> = {
+const KEYS: Partial<Record<string, [keyof Flight["state"]["input"], number]>> = {
   a: ["thrust", 1],
   r: ["thrust", -1],
   ArrowLeft: ["yaw", 1],
@@ -26,7 +26,10 @@ const KEYS: Record<string, [keyof Flight["state"]["input"], number]> = {
 };
 const keyId = (e: KeyboardEvent) => (e.key.length === 1 ? e.key.toLowerCase() : e.key);
 
-const fr = (n: number) => Math.round(n).toLocaleString("fr-FR").replace(/[  ]/g, " ");
+const fr = (n: number) =>
+  Math.round(n)
+    .toLocaleString("fr-FR")
+    .replace(/[\u202f\u00a0]/g, "\u00a0");
 const distanceText = (units: number) => `${fr(Math.round((units * KM) / 100) * 100)} km`;
 
 export function createPilot(

@@ -3,6 +3,7 @@ import type { CaptionItem, Ctx } from "../types";
 import { mat } from "../util/textures";
 import { SLOT } from "../world/console";
 import { EMAIL, GITHUB, LINKEDIN, PERSON, PROJECTS, bare } from "../../content/profile";
+import { required } from "../../lib/required";
 
 /* Le ruban de l'imprimante de bord. Conventions des lignes :
    "# " titre, "! " gras, "## " rubrique, "> " renvoi, "--" filet, "" blanc. */
@@ -64,7 +65,7 @@ export function createSlip(ctx: Ctx) {
     const c = document.createElement("canvas");
     c.width = W;
     c.height = H0;
-    const g = c.getContext("2d")!;
+    const g = required(c.getContext("2d"), "dessin du ruban");
     g.fillStyle = "#f4f0e6";
     g.fillRect(0, 0, W, H0);
     g.fillStyle = "rgba(0,0,0,.045)";
@@ -133,7 +134,7 @@ export function createSlip(ctx: Ctx) {
     const out = document.createElement("canvas");
     out.width = W;
     out.height = H;
-    out.getContext("2d")!.drawImage(c, 0, 0);
+    required(out.getContext("2d"), "copie du ruban").drawImage(c, 0, 0);
     const tex = new THREE.CanvasTexture(out);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = ctx.renderer.capabilities.getMaxAnisotropy();

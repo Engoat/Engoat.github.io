@@ -453,7 +453,9 @@ export function createCribleDemo(ctx: Ctx, hud: Hud): DemoScript {
     stop() {
       c = fresh();
     },
-    update() {},
+    update() {
+      // nothing moves on its own in this tour
+    },
     drawCard,
   };
 }

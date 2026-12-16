@@ -20,6 +20,7 @@ import { createCommands } from "./actions/commands";
 import { createOrrery } from "./actions/orrery";
 import { createDirector } from "./demo/director";
 import { createHead } from "./camera";
+import { buttonKey, isMesh, isTexture, materialsOf } from "./util/three";
 
 /** ce que l'interface React peut demander au cockpit */
 export interface Cockpit {
@@ -128,7 +129,6 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
   await step(0.84, "Réglage des instruments");
 
   const slip = createSlip(ctx);
-  let commands: ReturnType<typeof createCommands>;
   const director = createDirector(ctx, {
     back: () => commands.act("engage_" + (flight.state.docked ?? "nexus")),
   });
@@ -138,7 +138,7 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
     },
     leaving: () => director.stop(),
   });
-  commands = createCommands(ctx, slip, flight, orrery);
+  const commands = createCommands(ctx, slip, flight, orrery);
   const pilot = createPilot(ctx, flight, canvas, {
     dock: (key) => commands.act("engage_" + key),
     engage: () => flight.engage(),
@@ -153,7 +153,7 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
   caps.push(slip.mesh);
   const blockers: THREE.Object3D[] = [];
   ctx.cockpit.traverse((o) => {
-    if ((o as THREE.Mesh).isMesh && !o.userData.skip && o !== slip.mesh && o !== director.hud.mesh)
+    if (isMesh(o) && !(o.userData as { skip?: boolean }).skip && o !== slip.mesh && o !== director.hud.mesh)
       blockers.push(o);
   });
 
@@ -164,27 +164,30 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
   }
   function pickButton(): string | null {
     const hit = ray.intersectObjects(caps, false).find((h) => h.object.visible);
-    return hit ? hit.object.userData.button.key : null;
+    return hit ? buttonKey(hit.object) : null;
   }
   // une planète du hublot, si rien du cockpit ne la cache (en vol libre seulement)
   function pickPlanet(): ProjectKey | null {
     if (flight.state.state !== "home") return null;
     const meshes = Object.values(ctx.planets).map((p) => p.mesh);
-    const hit = ray.intersectObjects(meshes, false)[0];
+    const hit = ray.intersectObjects(meshes, false).at(0);
     if (!hit) return null;
-    const wall = ray.intersectObjects(blockers, false)[0];
-    return wall && wall.distance < hit.distance ? null : hit.object.userData.planet;
+    const wall = ray.intersectObjects(blockers, false).at(0);
+    return wall && wall.distance < hit.distance
+      ? null
+      : (hit.object.userData as { planet: ProjectKey }).planet;
   }
   // une miniature de la maquette (elles ne se touchent que maquette sortie, au repos)
   function pickMini(): ProjectKey | null {
     if (flight.state.state !== "home" || !orrery.state.open) return null;
     const hit = ray.intersectObjects(orrery.hits, false).find((h) => h.object.visible);
-    return hit ? (hit.object.userData.button.key.slice(5) as ProjectKey) : null;
+    const key = hit ? buttonKey(hit.object) : null;
+    return key ? (key.slice(5) as ProjectKey) : null;
   }
   // « Suivant », dessiné sur la vitre sous le texte de la tour de contrôle
   function pickNext() {
     if (!director.hud.mesh.visible) return false;
-    const hit = ray.intersectObject(director.hud.mesh, false)[0];
+    const hit = ray.intersectObject(director.hud.mesh, false).at(0);
     return !!hit?.uv && director.hud.hitsNext(hit.uv);
   }
   const onMove = (e: PointerEvent) => {
@@ -275,11 +278,7 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
   await step(0.92, "Envoi à la carte graphique");
   const textures = new Set<THREE.Texture>();
   scene.traverse((o) => {
-    const m = (o as THREE.Mesh).material;
-    if (!m) return;
-    for (const mat of ([] as THREE.Material[]).concat(m))
-      for (const v of Object.values(mat))
-        if ((v as THREE.Texture | null)?.isTexture) textures.add(v as THREE.Texture);
+    for (const mat of materialsOf(o)) for (const v of Object.values(mat)) if (isTexture(v)) textures.add(v);
   });
   for (const t of textures) {
     renderer.initTexture(t);

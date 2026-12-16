@@ -12,7 +12,11 @@ function pressFrame(h: Hand, b: Button) {
     .getWorldPosition(new THREE.Vector3())
     .addScaledVector(
       n,
-      b.kind === "pad" ? (b.cap.geometry as THREE.SphereGeometry).parameters.radius : b.kind ? 0.004 : 0.012,
+      b.kind === "pad"
+        ? (b.cap.geometry as unknown as { parameters: { radius: number } }).parameters.radius
+        : b.kind
+          ? 0.004
+          : 0.012,
     );
   const d = n.clone().negate();
   const yawN = Math.atan2(-d.x, -d.z),
@@ -54,7 +58,7 @@ export async function pressButton(ctx: Ctx, key: string) {
     const lever = b.lever,
       l0 = lever.rotation.x,
       l1 = -l0;
-    ctx.anim.tween(0.12, (k) => {
+    void ctx.anim.tween(0.12, (k) => {
       lever.rotation.x = l0 + (l1 - l0) * k;
     });
   } else if (!b.kind) {
@@ -62,7 +66,7 @@ export async function pressButton(ctx: Ctx, key: string) {
   }
   await ctx.anim.wait(0.09);
   if (!b.kind) b.depth = 0;
-  moveHand(ctx, h, f.hover, f.q, POSES.point, 0.16).then(() =>
+  void moveHand(ctx, h, f.hover, f.q, POSES.point, 0.16).then(() =>
     moveHand(ctx, h, rest.pos, new THREE.Quaternion().setFromEuler(rest.rot), POSES[rest.pose], 0.6),
   );
 }

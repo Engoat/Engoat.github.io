@@ -80,7 +80,7 @@ export function createPainter(
     else if (m.type === "done") {
       done = true;
       target = 1;
-    } else if (m.type === "fail") failed = true;
+    } else failed = true;
   }
 
   function start() {

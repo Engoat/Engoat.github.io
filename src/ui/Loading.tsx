@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { PERSON } from "../content/profile";
+import { required } from "../lib/required";
 import { createPainter, type FromPainter, type Layout, type ToPainter } from "./loading/painter";
 
 /* L'écran de chargement : le logo d'Enzo Dylan (l'orbite) se trace au rythme du vrai
@@ -25,19 +26,21 @@ const FONT = '600 1px "Barlow Condensed", sans-serif';
 export function Loading({ progress, step, done, failed, onClassic, onOpened }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const orbit = useRef<HTMLDivElement>(null);
-  const send = useRef<(m: ToPainter) => void>(() => {});
+  const send = useRef<(m: ToPainter) => void>(() => undefined);
   const opened = useRef(onOpened);
-  opened.current = onOpened;
+  useEffect(() => {
+    opened.current = onOpened;
+  });
   const finished = useRef(false);
   const [pct, setPct] = useState(0);
   const [opening, setOpening] = useState(false);
   const [gone, setGone] = useState(false);
 
   useEffect(() => {
-    const c = canvas.current!;
+    const c = required(canvas.current, "canevas du chargement");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const layout = (): Layout => {
-      const r = orbit.current!.getBoundingClientRect();
+      const r = required(orbit.current, "logo du chargement").getBoundingClientRect();
       return {
         w: innerWidth,
         h: innerHeight,
@@ -60,7 +63,8 @@ export function Loading({ progress, step, done, failed, onClassic, onOpened }: P
 
     let worker: Worker | null = null;
     if (typeof c.transferControlToOffscreen === "function") {
-      worker = new Worker(new URL("./loading/loadingWorker.ts", import.meta.url), { type: "module" });
+      const w = new Worker(new URL("./loading/loadingWorker.ts", import.meta.url), { type: "module" });
+      worker = w;
       worker.onmessage = (e: MessageEvent<FromPainter>) => receive(e.data);
       const off = c.transferControlToOffscreen();
       const fontUrl = new URL(
@@ -68,11 +72,11 @@ export function Loading({ progress, step, done, failed, onClassic, onOpened }: P
         location.href,
       ).href;
       worker.postMessage({ type: "init", reduced, font: FONT, fontUrl, canvas: off, ...layout() }, [off]);
-      send.current = (m) => worker!.postMessage(m);
+      send.current = (m) => w.postMessage(m);
     } else {
       // navigateur sans OffscreenCanvas : le même dessin, sur le fil principal
       const p = createPainter(
-        c.getContext("2d")!,
+        required(c.getContext("2d"), "dessin du chargement"),
         (w, h) => {
           c.width = w;
           c.height = h;
@@ -88,7 +92,7 @@ export function Loading({ progress, step, done, failed, onClassic, onOpened }: P
       if (orbit.current) send.current({ type: "layout", ...layout() });
     };
     const ro = new ResizeObserver(relayout);
-    ro.observe(orbit.current!.parentElement!);
+    ro.observe(required(required(orbit.current, "logo du chargement").parentElement, "cadre du logo"));
     addEventListener("resize", relayout);
     void document.fonts.ready.then(relayout);
     return () => {

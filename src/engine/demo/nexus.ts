@@ -324,7 +324,7 @@ export function createNexusDemo(ctx: Ctx, hud: Hud): DemoScript {
         return;
       }
       let sTarget: number | null = null,
-        lane: number = m.userData.lane;
+        lane = (m.userData as { lane: number }).lane;
       if (sh.arrive <= s.simT && sh.start > s.simT) sTarget = SLOT_GAP * (st.rankOf(i) + 1);
       else if (sh.start <= s.simT && sh.end > s.simT) {
         sTarget = 0;
