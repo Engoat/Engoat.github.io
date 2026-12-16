@@ -1,28 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { EMAIL, GITHUB, LINKEDIN, PERSON, PROJECTS, SKILLS, bare } from "../../content/profile";
-import { BACK, FRONT, SATELLITE, svgPath } from "../../shared/brand/logo";
+import { OrbitLogo } from "./OrbitLogo";
+import { ProjectCard } from "./ProjectCard";
 
 /* Le portfolio classique : ce qui sort du cockpit au bouton ÉJECTION (ou de l'écran de
    chargement, ou directement par l'adresse #classique). Une page qui défile, pour lire
    vite ou sur un appareil modeste : présentation, projets avec une capture de chacun,
    compétences, contact. Tout le texte vient de content/profile.ts. */
-
-const BASE = import.meta.env.BASE_URL;
-
-/** le logo de la marque Enzo Dylan, en blanc sur le bleu Klein */
-function Orbit({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 100 100" aria-hidden="true">
-      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <path d={svgPath(BACK)} stroke="#fff" strokeWidth="3" />
-        <circle cx="50" cy="50" r="21" fill="#fff" />
-        <path d={svgPath(FRONT)} stroke="var(--klein)" strokeWidth="8" />
-        <path d={svgPath(FRONT)} stroke="#fff" strokeWidth="3" />
-        <circle cx={SATELLITE[0]} cy={SATELLITE[1]} r="6" fill="#fff" stroke="var(--klein)" strokeWidth="3" />
-      </g>
-    </svg>
-  );
-}
 
 interface Props {
   open: boolean;
@@ -77,7 +61,7 @@ export function ClassicSite({ open, onClose, closeLabel }: Props) {
     <div ref={page} className="site" data-on={visible} role="region" aria-label="Portfolio classique">
       <header className="site__bar">
         <a className="site__brand" href="#haut" onClick={go}>
-          <Orbit className="site__brand-logo" />
+          <OrbitLogo className="site__brand-logo" />
           <span>{PERSON.name}</span>
         </a>
         <nav className="site__nav" aria-label="Sections">
@@ -120,7 +104,7 @@ export function ClassicSite({ open, onClose, closeLabel }: Props) {
             </a>
           </p>
         </div>
-        <Orbit className="site__hero-logo" />
+        <OrbitLogo className="site__hero-logo" />
       </section>
 
       <section id="projets" className="site__section" aria-labelledby="site-projets">
@@ -128,40 +112,7 @@ export function ClassicSite({ open, onClose, closeLabel }: Props) {
           Projets
         </h2>
         {PROJECTS.map((p) => (
-          <article
-            key={p.key}
-            className="site__project"
-            style={{ "--brand": p.color } as React.CSSProperties}
-          >
-            <header className="site__project-head">
-              {p.icon && (
-                <img src={`${BASE}assets/projects/${p.key}-icone.svg`} alt="" width="44" height="44" />
-              )}
-              <h3>{p.name}</h3>
-              <ul className="site__stack" aria-label="Technologies">
-                {p.stack.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ul>
-            </header>
-            <figure className="site__shot">
-              <img
-                src={`${BASE}assets/projects/${p.shot.src}.webp`}
-                srcSet={`${BASE}assets/projects/${p.shot.src}-680.webp 680w, ${BASE}assets/projects/${p.shot.src}.webp 1360w`}
-                sizes="(max-width: 1100px) 100vw, 1040px"
-                width="1360"
-                height="540"
-                loading="lazy"
-                alt={p.shot.alt}
-              />
-            </figure>
-            <div className="site__project-body">
-              <p>{p.text}</p>
-              <a className="site__repo" href={p.repo}>
-                Code : {bare(p.repo)}
-              </a>
-            </div>
-          </article>
+          <ProjectCard key={p.key} project={p} />
         ))}
       </section>
 

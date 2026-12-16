@@ -1,0 +1,51 @@
+:root {
+  color-scheme: dark;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #050608;
+  overflow: hidden;
+}
+
+.cockpit {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+.cockpit.hot {
+  cursor: pointer;
+}
+
+/* masqué, sauf pour le clavier (Tab) et les lecteurs d'écran */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.sr:focus-within {
+  position: fixed;
+  left: 16px;
+  top: 16px;
+  width: auto;
+  height: auto;
+  clip: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px;
+  background: #111;
+  border: 1px solid #444;
+  border-radius: 6px;
+  z-index: 5;
+}
+.sr button {
+  font:
+    500 14px "IBM Plex Mono",
+    monospace;
+  padding: 6px 10px;
+}

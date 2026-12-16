@@ -1,6 +1,8 @@
 /* The contract between the React interface and the 3D cockpit, in both directions. The
-   interface imports only this file (and loads the engine itself on demand); the engine never
-   touches the DOM outside its canvas and reaches the page only through UiBridge. */
+   interface imports only this file (and loads the engine itself on demand); the engine reaches
+   React only through UiBridge. (It does add its own flight HUD to the page: see flight/pilot.ts.) */
+
+import type { ProjectKey } from "../content/profile";
 
 /* --- ce que le moteur demande à l'interface React -------------------------- */
 
@@ -22,8 +24,12 @@ export interface UiBridge {
 
 /* --- ce que l'interface React peut demander au cockpit ---------------------- */
 
+/** the commands the page can send (keyboard navigation, screen readers) */
+export type CockpitCommand =
+  "dossier" | "contact" | "planetes" | "next" | "lights" | "eject" | `target_${ProjectKey}`;
+
 export interface Cockpit {
-  act(key: string): void;
+  act(key: CockpitCommand): void;
   /** lance la séquence d'allumage (une seule fois) */
   boot(): void;
   siteClosed(): void;
