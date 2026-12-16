@@ -2,7 +2,8 @@ import * as THREE from "three";
 import type { Ctx } from "../context";
 import type { ProjectKey } from "../../content/profile";
 import { ease } from "../lib/tween";
-import { SPIN, SUN_DIR, SUN_POS } from "../space/space";
+import { SPIN, SUN_POS } from "../space/orbits";
+import { SUN_DIR } from "../space/planetMaterials";
 import { CABIN_SUN, SUN_AIM } from "../cabin/lights";
 
 /* Le vol. Le vaisseau a une vraie position et une vraie orientation dans le système ; c'est

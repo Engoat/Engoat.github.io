@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import type { Ctx, UiBridge } from "./context";
-import type { ProjectKey } from "../content/profile";
+import type { Ctx } from "./context";
+import type { Cockpit, UiBridge } from "./bridge";
 import { Animator } from "./lib/tween";
 import { TextureFactory, createMaterials } from "./lib/textures";
 import { buildSpace } from "./space/space";
@@ -20,16 +20,8 @@ import { createCommands } from "./controls/commands";
 import { createOrrery } from "./orrery/control";
 import { createDirector } from "./tours/director";
 import { createHead } from "./cabin/head";
-import { buttonKey, isMesh, isTexture, materialsOf } from "./lib/three";
-
-/** ce que l'interface React peut demander au cockpit */
-export interface Cockpit {
-  act(key: string): void;
-  /** lance la séquence d'allumage (une seule fois) */
-  boot(): void;
-  siteClosed(): void;
-  dispose(): void;
-}
+import { bindPointer } from "./input/pointer";
+import { uploadTextures } from "./render/warmup";
 
 /* hooks de capture d'écran (scripts Playwright) : temps figé et avancé pas à pas */
 declare global {
@@ -145,91 +137,7 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
   });
   const head = createHead(ctx);
 
-  /* --- clics : commandes du cockpit, ruban, ou planète vue par le hublot --- */
-  const ray = new THREE.Raycaster(),
-    ndc = new THREE.Vector2();
-  const caps: THREE.Object3D[] = Object.values(ctx.buttons).map((b) => b.cap);
-  slip.mesh.userData.button = { key: "tear" };
-  caps.push(slip.mesh);
-  const blockers: THREE.Object3D[] = [];
-  ctx.cockpit.traverse((o) => {
-    if (isMesh(o) && !(o.userData as { skip?: boolean }).skip && o !== slip.mesh && o !== director.hud.mesh)
-      blockers.push(o);
-  });
-
-  function aim(e: PointerEvent | MouseEvent) {
-    const r = canvas.getBoundingClientRect();
-    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(ndc, camera);
-  }
-  function pickButton(): string | null {
-    const hit = ray.intersectObjects(caps, false).find((h) => h.object.visible);
-    return hit ? buttonKey(hit.object) : null;
-  }
-  // une planète du hublot, si rien du cockpit ne la cache (en vol libre seulement)
-  function pickPlanet(): ProjectKey | null {
-    if (flight.state.state !== "home") return null;
-    const meshes = Object.values(ctx.planets).map((p) => p.mesh);
-    const hit = ray.intersectObjects(meshes, false).at(0);
-    if (!hit) return null;
-    const wall = ray.intersectObjects(blockers, false).at(0);
-    return wall && wall.distance < hit.distance
-      ? null
-      : (hit.object.userData as { planet: ProjectKey }).planet;
-  }
-  // une miniature de la maquette (elles ne se touchent que maquette sortie, au repos)
-  function pickMini(): ProjectKey | null {
-    if (flight.state.state !== "home" || !orrery.state.open) return null;
-    const hit = ray.intersectObjects(orrery.hits, false).find((h) => h.object.visible);
-    const key = hit ? buttonKey(hit.object) : null;
-    return key ? (key.slice(5) as ProjectKey) : null;
-  }
-  // « Suivant », dessiné sur la vitre sous le texte de la tour de contrôle
-  function pickNext() {
-    if (!director.hud.mesh.visible) return false;
-    const hit = ray.intersectObject(director.hud.mesh, false).at(0);
-    return !!hit?.uv && director.hud.hitsNext(hit.uv);
-  }
-  const onMove = (e: PointerEvent) => {
-    aim(e);
-    const mini = pickMini();
-    orrery.hover(mini);
-    // la carte détaillée de la planète survolée se prépare à l'avance : le départ ne saccade pas
-    if (mini && mini !== warmed) {
-      warmed = mini;
-      setTimeout(() => {
-        if (flight.state.state === "home" && flight.state.near === mini) ctx.detailPlanet(mini);
-      }, 150);
-    }
-    canvas.classList.toggle("hot", pickNext() || !!pickButton() || mini !== null || !!pickPlanet());
-  };
-  let warmed: ProjectKey | null = null;
-  const onClick = (e: MouseEvent) => {
-    if (pilot.consumeDrag()) return; // fin d'un regard glissé, pas un clic
-    aim(e);
-    if (pickNext()) {
-      director.next();
-      return;
-    }
-    const key = pickButton();
-    if (key && !key.startsWith("mini_")) {
-      commands.act(key);
-      return;
-    }
-    const target = pickMini() ?? pickPlanet();
-    if (target) commands.act("target_" + target);
-  };
-  canvas.addEventListener("pointermove", onMove);
-  canvas.addEventListener("click", onClick);
-  // au clavier : → ou Entrée font avancer la visite (sauf si un bouton de la page a le focus)
-  const onKey = (e: KeyboardEvent) => {
-    if (!director.state.active || (e.key !== "ArrowRight" && e.key !== "Enter")) return;
-    const el = document.activeElement;
-    if (el && el !== document.body && el !== canvas) return;
-    e.preventDefault();
-    director.next();
-  };
-  addEventListener("keydown", onKey);
+  const unbindPointer = bindPointer({ ctx, canvas, slip, director, flight, orrery, pilot, commands });
   const act = (key: string) => (key === "next" ? director.next() : commands.act(key));
 
   let held = true;
@@ -276,14 +184,7 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
   update(0, 0); // mains, aiguilles et caméra à leur place avant la première image
   await renderer.compileAsync(scene, camera);
   await step(0.92, "Envoi à la carte graphique");
-  const textures = new Set<THREE.Texture>();
-  scene.traverse((o) => {
-    for (const mat of materialsOf(o)) for (const v of Object.values(mat)) if (isTexture(v)) textures.add(v);
-  });
-  for (const t of textures) {
-    renderer.initTexture(t);
-    await new Promise((r) => setTimeout(r, 0));
-  }
+  await uploadTextures(renderer, scene);
   await step(0.97, "Première image");
   renderer.render(scene, camera);
   ui.progress(1, "Prêt");
@@ -308,10 +209,8 @@ export async function createCockpit(canvas: HTMLCanvasElement, ui: UiBridge): Pr
     siteClosed: commands.siteClosed,
     dispose() {
       cancelAnimationFrame(raf);
+      unbindPointer();
       clearTimeout(bootTimer);
-      canvas.removeEventListener("pointermove", onMove);
-      canvas.removeEventListener("click", onClick);
-      removeEventListener("keydown", onKey);
       removeEventListener("resize", onResize);
       pilot.dispose();
       renderer.dispose();

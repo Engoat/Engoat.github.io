@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import type { Ctx } from "../context";
-import type { Hud } from "./hud";
-import type { TourScript } from "./director";
-import { mat } from "../lib/textures";
+import type { Ctx } from "../../context";
+import type { Hud } from "../../tours/hud";
+import type { TourScript } from "../types";
+import { mat } from "../../lib/textures";
 
 /* Pour se poser sur Nexus, on fait la queue au guichet : c'est l'atelier des files
    d'attente de l'application, vécu de l'intérieur. La file est une vraie simulation

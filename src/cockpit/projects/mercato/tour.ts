@@ -1,6 +1,6 @@
-import type { Ctx } from "../context";
-import type { Hud } from "./hud";
-import type { TourScript } from "./director";
+import type { Ctx } from "../../context";
+import type { Hud } from "../../tours/hud";
+import type { TourScript } from "../types";
 
 /* La fiche de Mercato reprend le jeu : le bleu nuit de l'album, le rouge du tampon, le plateau de
    40 cases et les vrais chiffres de src/engine/data.ts (Real Madrid : 400 M€, loyer de 50 M€

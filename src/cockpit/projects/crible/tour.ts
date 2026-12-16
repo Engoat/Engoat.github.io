@@ -1,7 +1,7 @@
-import type { Ctx } from "../context";
-import type { Hud } from "./hud";
-import type { TourScript } from "./director";
-import cribleLogoUrl from "./assets/crible.svg";
+import type { Ctx } from "../../context";
+import type { Hud } from "../../tours/hud";
+import type { TourScript } from "../types";
+import cribleLogoUrl from "./logo.svg";
 
 /* La fiche de Crible reprend l'écran réel de l'outil : mêmes couleurs, mêmes libellés,
    et les vrais chiffres obtenus sur Titanic (22 lignes en défaut sur 714 pour un âge

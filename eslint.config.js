@@ -36,6 +36,71 @@ export default tseslint.config(
       "@typescript-eslint/non-nullable-type-assertion-style": "off",
     },
   },
+  /* Portfolio layers (see README, "Architecture"): content and shared at the bottom, then the
+     3D engine (cockpit) and the React interface (site) side by side, then app on top. The engine
+     knows nothing of React; the interface sees the engine only through cockpit/bridge. */
+  {
+    files: ["src/content/**", "src/shared/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "**/cockpit/**",
+                "**/cockpit",
+                "**/site/**",
+                "**/app/**",
+                "react",
+                "react-dom",
+                "three",
+              ],
+              message: "content et shared sont la base : ils n'importent aucune couche au-dessus.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/cockpit/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["react", "react-dom", "react/*", "react-dom/*"],
+              message: "Le moteur 3D ne dépend pas de React.",
+            },
+            {
+              group: ["**/site/**", "**/app/**"],
+              message: "Le moteur ne connaît pas l'interface : passer par bridge.ts.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/site/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            { group: ["three", "three/*"], message: "L'interface ne dessine pas en 3D." },
+            {
+              regex: "(^|/)cockpit(/(?!bridge$).*)?$",
+              message: "L'interface ne voit du moteur que cockpit/bridge.",
+            },
+            { group: ["**/app/**"], message: "Les fonctionnalités ne dépendent pas de l'assemblage (app)." },
+          ],
+        },
+      ],
+    },
+  },
   {
     files: ["**/*.{js,mjs}"],
     ...tseslint.configs.disableTypeChecked,

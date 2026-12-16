@@ -1,28 +1,10 @@
-import type { CaptionItem, Ctx } from "../context";
+import type { CaptionItem } from "../bridge";
+import type { Ctx } from "../context";
 import { PROJECTS, type ProjectKey } from "../../content/profile";
 import { createHud } from "./hud";
-import { createNexusTour } from "./nexus";
-import { createCribleTour } from "./crible";
-import { createEnzballTour } from "./enzball";
-import { createMercatoTour } from "./mercato";
+import { PROJECT_SCENES } from "../projects";
+import type { TourScript } from "../projects/types";
 import { required } from "../../shared/lib/required";
-
-/** ce qu'une démo de projet doit fournir au metteur en scène */
-export interface TourScript {
-  key: ProjectKey;
-  /** nombre de phrases de la tour, pour le compteur « Étape n / N » */
-  steps: number;
-  reset(): void;
-  /** « Suivant » : sauter ce que l'animation attendait (la file qui avance, par exemple) */
-  skip?(): void;
-  /** le texte et l'animation ; renvoie false si la visite a été interrompue */
-  run(ok: () => boolean): Promise<boolean>;
-  /** état final, quand on passe la visite ou qu'elle se termine */
-  finish(): void;
-  stop(): void;
-  update(dt: number): void;
-  drawCard(g: CanvasRenderingContext2D, W: number): void;
-}
 
 export interface DirectorHooks {
   /** « Reprendre le vol » : quitte l'orbite, on pilote de nouveau */
@@ -34,12 +16,9 @@ export interface DirectorHooks {
    invalide toute suite d'animation lancée par une visite précédente. */
 export function createDirector(ctx: Ctx, hooks: DirectorHooks) {
   const hud = createHud(ctx);
-  const scripts: Record<ProjectKey, TourScript> = {
-    nexus: createNexusTour(ctx, hud),
-    crible: createCribleTour(ctx, hud),
-    enzball: createEnzballTour(ctx, hud),
-    mercato: createMercatoTour(ctx, hud),
-  };
+  const scripts = Object.fromEntries(
+    PROJECTS.map((p) => [p.key, PROJECT_SCENES[p.key].tour(ctx, hud)]),
+  ) as Record<ProjectKey, TourScript>;
   const s = { target: "nexus" as ProjectKey, active: false, finished: false, token: 0 };
   const name = (k: ProjectKey) => ctx.planet(k).name;
 

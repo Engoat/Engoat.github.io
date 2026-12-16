@@ -3,7 +3,8 @@ import { PROJECTS, type ProjectKey } from "../../content/profile";
 import type { Ctx } from "../context";
 import { mat } from "../lib/textures";
 import { shadowy } from "../lib/geometry";
-import { ORBIT_TILT, SPIN, planetName, planetRadius, skyMap } from "../space/space";
+import { ORBIT_TILT, SPIN } from "../space/orbits";
+import { planetName, planetRadius, skyMap } from "../space/space";
 import { required } from "../../shared/lib/required";
 
 /* La maquette : un planétaire qui sort de l'intérieur de la planche quand on appuie sur le

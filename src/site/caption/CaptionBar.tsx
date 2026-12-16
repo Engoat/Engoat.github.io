@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { CaptionItem } from "../../cockpit/context";
+import type { CaptionItem } from "../../cockpit/bridge";
 
 /* La barre du bas : ce que le cockpit propose à l'instant (liens du dossier, adresse à
    copier, « Passer la visite »…). Elle garde son dernier contenu pendant qu'elle s'efface. */

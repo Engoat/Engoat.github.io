@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import type { CaptionItem, Ctx } from "../context";
+import type { CaptionItem } from "../bridge";
+import type { Ctx } from "../context";
 import { mat } from "../lib/textures";
 import { SLOT } from "../cabin/console";
 import { EMAIL, GITHUB, LINKEDIN, PERSON, PROJECTS, bare } from "../../content/profile";

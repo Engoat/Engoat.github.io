@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { CaptionItem } from "../cockpit/context";
-import type { Cockpit } from "../cockpit";
+import type { CaptionItem, Cockpit } from "../cockpit/bridge";
 import { Loading } from "../site/loading/Loading";
 import { CaptionBar } from "../site/caption/CaptionBar";
 import { KeyboardNav } from "../site/keyboard/KeyboardNav";

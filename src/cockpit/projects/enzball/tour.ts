@@ -1,6 +1,6 @@
-import type { Ctx } from "../context";
-import type { Hud } from "./hud";
-import type { TourScript } from "./director";
+import type { Ctx } from "../../context";
+import type { Hud } from "../../tours/hud";
+import type { TourScript } from "../types";
 
 /* La fiche d'Enzball reprend la vraie prévision de la journée 15 de 2026-27, figée le
    9 décembre 2026 : Manchester City – Chelsea, 2,25 buts attendus contre 1,27, et la grille

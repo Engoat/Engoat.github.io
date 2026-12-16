@@ -2,24 +2,7 @@ import type * as THREE from "three";
 import type { Animator } from "./lib/tween";
 import type { Materials, TextureFactory } from "./lib/textures";
 import type { ProjectKey } from "../content/profile";
-
-/* --- ce que le moteur demande à l'interface React -------------------------- */
-
-export type CaptionItem =
-  | { kind: "text"; text: string }
-  | { kind: "link"; label: string; href: string }
-  | { kind: "button"; label: string; onClick: () => void | Promise<void> };
-
-export interface UiBridge {
-  /** barre du bas : texte, liens et boutons ; null la cache */
-  setCaption(items: CaptionItem[] | null): void;
-  /** ouvre le portfolio classique (bouton ÉJECTION) */
-  openSite(): void;
-  /** phrase lue par les lecteurs d'écran (voix de la tour de contrôle) */
-  announce(text: string): void;
-  /** avancement réel du chargement (0 à 1) et étape en cours */
-  progress(k: number, step: string): void;
-}
+import type { UiBridge } from "./bridge";
 
 /* --- pièces du cockpit ----------------------------------------------------- */
 
