@@ -21,14 +21,14 @@ export const SKILLS: Skill[] = [
   { key: "python", title: "Python", text: "Back-end et données : API web avec FastAPI, analyse avec pandas, pipelines de collecte et de nettoyage." },
   { key: "sql", title: "SQL", text: "PostgreSQL pour les applications, DuckDB pour l'analyse : Crible fait tourner DuckDB dans le navigateur. Jointures, agrégations, conception de schémas." },
   { key: "ml", title: "Machine learning", text: "Apprentissage supervisé avec scikit-learn : régression, classification, validation croisée, choix des métriques." },
-  { key: "web", title: "TypeScript · React", text: "Interfaces en React et TypeScript, construites avec Vite. Nexus, Crible, Mercato, Eur and K et ce portfolio en sont des exemples." },
+  { key: "web", title: "TypeScript · React", text: "Interfaces en React et TypeScript, construites avec Vite. Nexus, Crible, Mercato et ce portfolio en sont des exemples." },
   { key: "java", title: "Java", text: "Back-end en Java 21 avec Spring Boot 3 : API REST, extraction de texte depuis des fichiers Word et PDF." },
 ];
 
 /* lignes courtes pour le ruban du dossier */
 export const SKILL_LINES = ["TypeScript · React · Vite", "Python · FastAPI · pandas", "Java · Spring Boot", "SQL · PostgreSQL", "Git"];
 
-export type ProjectKey = "nexus" | "crible" | "enzball" | "footpoloy" | "eurandk";
+export type ProjectKey = "nexus" | "crible" | "enzball" | "footpoloy";
 export interface Project {
   key: ProjectKey; name: string; text: string; slip: string; repo: string;
   /** bibliothèques réellement utilisées (package.json du projet) */
@@ -85,17 +85,6 @@ export const PROJECTS: Project[] = [
     color: "#0b3d2e",
     icon: false,
     shot: { src: "footpoloy", alt: "Mercato : partie à trois joueurs, le plateau en album de vignettes, les clubs achetés collés à leur place, les paquets de cartes et les dés au centre." },
-  },
-  {
-    key: "eurandk",
-    name: "Eur and K",
-    text: "Boutique en ligne de maillots de foot rétro et actuels. Le catalogue se filtre par époque, équipe, pays et taille ; chaque fiche montre le maillot devant et dos. Le serveur recalcule les prix et le stock de chaque panier. L'administration gère le catalogue, les photos et les réglages de la boutique. Paiement indisponible.",
-    slip: "Boutique de maillots de foot : catalogue, panier vérifié par le serveur, administration.",
-    repo: `${GITHUB}/eur-and-k`,
-    stack: ["TypeScript", "React", "Vite", "Tailwind CSS", "Hono", "SQLite"],
-    color: "#0a326f",
-    icon: true,
-    shot: { src: "eurandk", alt: "Eur and K : l’accueil, les maillots suspendus à une tringle au-dessus du nom de la boutique en très grandes lettres." },
   },
 ];
 

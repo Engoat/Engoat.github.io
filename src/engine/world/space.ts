@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { Ctx, Planet } from "../types";
 import type { ProjectKey } from "../../content/profile";
 import { PROJECTS } from "../../content/profile";
-import { paintCrible, paintEnzball, paintEurandk, paintFootpoloy, paintNexus } from "./painters";
+import { paintCrible, paintEnzball, paintFootpoloy, paintNexus } from "./painters";
 import { GLSL_NOISE } from "./noise.glsl";
 
 /** direction initiale du soleil dans les shaders (recalculée à chaque image pour chaque planète) */
@@ -128,16 +128,14 @@ interface PlanetSpec { name: string; paint: (g: CanvasRenderingContext2D, W: num
 
 // atmosphère de Nexus : violet de l'arbre (#6B2BD9) éclairci par la diffusion ; Crible : une poussière
 // chaude tirée de son vermillon (#E8432A), comme le ciel de Mars ; Enzball : le bleu de la Premier League
-// éclairci ; Mercato : le gris bleuté du papier de l'album ; Eur and K : le bleu ciel de la boutique.
+// éclairci ; Mercato : le gris bleuté du papier de l'album.
 // Lumières de nuit : sodium (l'encre colorée de Nexus et de Crible), projecteurs de stade (Enzball),
-// rouge du tampon (Mercato), fil blanc des étiquettes (Eur and K).
+// rouge du tampon (Mercato).
 const SPECS: Record<ProjectKey, PlanetSpec> = {
   nexus: { name: "NEXUS", paint: paintNexus, look: { atmo: 0x9a86e8, lights: 0xffb35c, seed: 1.7 }, radius: 62, tilt: [0.32, 2.2, 0.18] },
   crible: { name: "CRIBLE", paint: paintCrible, look: { atmo: 0xe9a07e, lights: 0xffa35a, seed: 7.3 }, radius: 50, tilt: [0.2, 0.7, -0.1] },
   enzball: { name: "ENZBALL", paint: paintEnzball, look: { atmo: 0x7d93ff, lights: 0xdfe8ff, seed: 3.1 }, radius: 56, tilt: [0.28, 1.4, 0.12] },
-  footpoloy: { name: "MERCATO", paint: paintFootpoloy, look: { atmo: 0xc9d6ea, lights: 0xff5a6e, seed: 5.6 }, radius: 52, tilt: [0.22, 3.6, -0.06] },
-  eurandk: { name: "EUR AND K", paint: paintEurandk, look: { atmo: 0x9cc7f2, lights: 0xf4f7ff, seed: 8.9 }, radius: 48, tilt: [0.3, 5.1, 0.1] },
-};
+  footpoloy: { name: "MERCATO", paint: paintFootpoloy, look: { atmo: 0xc9d6ea, lights: 0xff5a6e, seed: 5.6 }, radius: 52, tilt: [0.22, 3.6, -0.06] },};
 
 export const planetRadius = (key: ProjectKey) => SPECS[key].radius;
 export const planetName = (key: ProjectKey) => SPECS[key].name;
@@ -152,7 +150,7 @@ export const ORBIT_TILT = Math.atan2(0.22, 0.975);
 /** l'axe autour duquel chaque orbite s'incline hors du plan commun */
 const ORBIT_N = new THREE.Vector3().crossVectors(ORBIT_U, ORBIT_W).normalize();
 /* Chaque projet a son orbite : de plus en plus large et lente, inclinée à sa façon. Les phases et
-   les inclinaisons de départ ont été cherchées pour qu'au lancement les cinq planètes soient toutes
+   les inclinaisons de départ ont été cherchées pour qu'au lancement les planètes soient toutes
    dans le hublot, éclairées de face, à des hauteurs différentes et à plus de 12° l'une de l'autre
    comme du soleil : plus aucune n'en cache une autre. Au-delà de cinq projets, les suivants
    reprennent le même schéma un cran plus loin. */
