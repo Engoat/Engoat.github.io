@@ -7,15 +7,17 @@ import type { TourScript } from "../types";
    attendus contre 1,27, et la grille des scores qui en découle. Depuis la journée 16, un modèle
    LightGBM en deux étapes prévoit les scores. Les mesures sont celles de docs/prevision.md
    (test 2023-24 → 2025-26, 1 140 matchs ; la référence naïve est la moyenne de ses trois saisons). */
+// les couleurs de l'application depuis sa refonte : violet de la Premier League (« bleu » = la marque), cyan en accent
 const PL = {
-  bleu: "#0c33ff",
-  nuit: "#071a8f",
-  encre: "#0f1430",
-  doux: "#5a6080",
-  trait: "#dfe3f3",
-  fond: "#f4f6fd",
-  vert: "#00c46a",
-  ciel: "#e8edff",
+  bleu: "#37003c",
+  nuit: "#20002b",
+  encre: "#1b0820",
+  doux: "#5a4b60",
+  trait: "#e7e2eb",
+  fond: "#f3f1f5",
+  vert: "#0fa968",
+  cyan: "#00d6e8",
+  ciel: "#f1e6f4",
 };
 const font = (w: number, px: number) => `${w} ${Math.round(px * 1.22)}px "Instrument Sans"`;
 const LH = 2.251,
@@ -187,7 +189,7 @@ export function createEnzballTour(ctx: Ctx, hud: Hud): TourScript {
           best = [h, a];
         }
         const shown = c.grid >= (h * 6 + a + 1) / 36;
-        g.fillStyle = shown ? `rgba(12,51,255,${Math.min(1, 0.05 + p * 9)})` : PL.fond;
+        g.fillStyle = shown ? `rgba(55,0,60,${Math.min(1, 0.05 + p * 9)})` : PL.fond;
         g.fillRect(x + a * cell + 2, y + h * cell + 2, cell - 4, cell - 4);
         if (shown && p >= 0.03) {
           g.fillStyle = p > 0.06 ? "#fff" : PL.nuit;
@@ -196,7 +198,7 @@ export function createEnzballTour(ctx: Ctx, hud: Hud): TourScript {
         }
       }
     if (c.best) {
-      g.strokeStyle = PL.vert;
+      g.strokeStyle = PL.cyan;
       g.lineWidth = 5;
       g.strokeRect(x + best[1] * cell, y + best[0] * cell, cell, cell);
     }
@@ -207,7 +209,7 @@ export function createEnzballTour(ctx: Ctx, hud: Hud): TourScript {
       const y = cy + 104 + i * 52,
         done = i < c.brief || c.brief >= BRIEF.length,
         on = i === c.brief;
-      g.fillStyle = on ? PL.encre : done ? "#1f8a52" : "#8b90a8";
+      g.fillStyle = on ? PL.encre : done ? "#0fa968" : "#8a7e90";
       g.font = font(on ? 700 : 600, 19);
       g.textAlign = "left";
       g.textBaseline = "middle";
@@ -262,8 +264,8 @@ export function createEnzballTour(ctx: Ctx, hud: Hud): TourScript {
       (
         [
           ["LightGBM", 2.971, PL.bleu],
-          ["Dixon-Coles", 2.97, "#5b6fd6"],
-          ["Référence", 3.089, "#9aa0b8"],
+          ["Dixon-Coles", 2.97, "#00d6e8"],
+          ["Référence", 3.089, "#a69cae"],
         ] as const
       ).forEach(([n, v, col], i) => {
         const y = oy + 60 + i * 50,
@@ -481,7 +483,7 @@ export function createEnzballTour(ctx: Ctx, hud: Hud): TourScript {
         const total = rw - 32;
         bars.forEach(([n, p], i) => {
           const bw = total * p * Math.min(1, c.grid * 1.4);
-          g.fillStyle = i === 0 ? PL.bleu : i === 1 ? "#9aa0b8" : "#5b6fd6";
+          g.fillStyle = i === 0 ? PL.bleu : i === 1 ? "#a69cae" : "#00d6e8";
           g.fillRect(bx, ry + 304, Math.max(0, bw - 3), 10);
           if (c.grid >= 1) {
             g.fillStyle = i === 1 ? PL.doux : PL.encre;
@@ -508,7 +510,7 @@ export function createEnzballTour(ctx: Ctx, hud: Hud): TourScript {
       g.fillStyle = "#fff";
       g.font = font(700, 16);
       g.fillText("Figée le 9 déc. 2026, 20 h 31 UTC", sx + 16, sy + 24);
-      g.fillStyle = "#b9c4ff";
+      g.fillStyle = "#d9b8ff";
       g.font = '500 17px "IBM Plex Mono"';
       g.textAlign = "right";
       g.fillText("sha256 7e4b631ffe679121…", sx + cw - 56, sy + 24);

@@ -106,11 +106,11 @@ export const PROJECTS: Project[] = [
     slip: "Prévision des scores de Premier League (LightGBM en deux étapes) et plateforme statistique privée.",
     repo: `${GITHUB}/enzball`,
     stack: ["Python", "pandas", "Polars", "LightGBM", "DuckDB", "FastAPI", "React", "TypeScript"],
-    color: "#0c33ff",
+    color: "#37003c",
     icon: false,
     shot: {
       src: "enzball",
-      alt: "Enzball : prévisions de la journée 15 de Premier League, avec pour chaque match les buts attendus, les probabilités de victoire, de nul et de défaite, et les scores les plus probables.",
+      alt: "Enzball : prévisions figées de la journée 15 de Premier League. Pour Fulham – Brentford et Ipswich Town – Newcastle United : score prévu et buts attendus, chances de victoire, de nul et de défaite, chances de marquer 0 à 4 buts et plus, et le score final à côté.",
     },
   },
   {

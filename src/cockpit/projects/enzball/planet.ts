@@ -1,7 +1,7 @@
 import type { PlanetSpec } from "../types";
 import { seeded } from "../../lib/textures";
 
-/* Enzball : le bleu de la Premier League, tondu en bandes, avec des terrains tracés à la
+/* Enzball : le violet de la Premier League (celui de l'application), tondu en bandes, avec des terrains tracés à la
    craie et, entre eux, des grilles de scores : la probabilité de chaque score, du 0-0 au
    5-5, plus claire quand le score est plus probable. La case la plus probable est cerclée. */
 const poisson = (l: number, k: number) => {
@@ -44,13 +44,13 @@ function scoreGrid(g: CanvasRenderingContext2D, x: number, y: number, cell: numb
       g.fillStyle = `rgba(255,255,255,${Math.min(0.95, 0.06 + p * 8)})`;
       g.fillRect(x + a * cell + 3, y + h * cell + 3, cell - 6, cell - 6);
     }
-  g.strokeStyle = "#00ff85";
+  g.strokeStyle = "#00d6e8";
   g.lineWidth = 8;
   g.strokeRect(x + best[1] * cell - 2, y + best[0] * cell - 2, cell + 4, cell + 4);
 }
 
 function paintEnzball(g: CanvasRenderingContext2D, W: number, H: number) {
-  g.fillStyle = "#0a2bcc";
+  g.fillStyle = "#4a0a52";
   g.fillRect(0, 0, W, H);
   for (let x = 0; x < W; x += 256) {
     g.fillStyle = "rgba(255,255,255,.055)";
@@ -66,10 +66,10 @@ function paintEnzball(g: CanvasRenderingContext2D, W: number, H: number) {
   }
 }
 
-// atmosphère : le bleu de la Premier League éclairci ; lumières de nuit : projecteurs de stade
+// atmosphère : le cyan de l'application, adouci ; lumières de nuit : projecteurs de stade
 export const enzballPlanet: PlanetSpec = {
   name: "ENZBALL",
-  look: { atmo: 0x7d93ff, lights: 0xdfe8ff, seed: 3.1 },
+  look: { atmo: 0x8fe3ec, lights: 0xdfe8ff, seed: 3.1 },
   radius: 56,
   tilt: [0.28, 1.4, 0.12],
   paint: paintEnzball,

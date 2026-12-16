@@ -4,14 +4,16 @@ import { ease, fr, span, type Demo } from "./types";
    9 décembre 2026), la même que la visite du cockpit : 2,251 buts attendus contre 1,274, et la
    correction de Dixon-Coles avec le rho du modèle (-0,085). */
 
+// les couleurs de l'application depuis sa refonte : violet de la Premier League (« bleu » = la marque), cyan en accent
 const PL = {
-  bleu: "#0c33ff",
-  nuit: "#071a8f",
-  encre: "#0f1430",
-  doux: "#5a6080",
-  trait: "#dfe3f3",
-  fond: "#f4f6fd",
-  vert: "#00c46a",
+  bleu: "#37003c",
+  nuit: "#20002b",
+  encre: "#1b0820",
+  doux: "#5a4b60",
+  trait: "#e7e2eb",
+  fond: "#f3f1f5",
+  vert: "#0fa968",
+  cyan: "#00d6e8",
 };
 const LH = 2.251,
   LA = 1.2743,
@@ -122,7 +124,7 @@ export const enzballDemo: Demo = {
           if (h * 6 + a >= fill) continue;
           const p = scoreProb(h, a),
             t = p / MAXP;
-          g.fillStyle = `rgba(12, 51, 255, ${(0.06 + 0.94 * t).toFixed(3)})`;
+          g.fillStyle = `rgba(55, 0, 60, ${(0.06 + 0.94 * t).toFixed(3)})`;
           g.fillRect(gx + cell * a + 1, gy + cell * h + 1, cell - 2, cell - 2);
           g.fillStyle = t > 0.45 ? "#fff" : PL.encre;
           g.font = '600 12px "IBM Plex Mono"';
@@ -138,7 +140,7 @@ export const enzballDemo: Demo = {
       // le score le plus probable, cerclé
       if (step >= 2) {
         const t = step === 2 ? ease(span(k, 0, 0.6)) : 1;
-        g.strokeStyle = PL.vert;
+        g.strokeStyle = PL.cyan;
         g.lineWidth = 4;
         g.beginPath();
         g.arc(
