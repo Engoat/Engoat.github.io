@@ -216,7 +216,7 @@ export function createMercatoTour(ctx: Ctx, hud: Hud): TourScript {
       g.fillText("sauvegarde automatique", ox + 36, oy + 88);
       g.fillStyle = FP.craie;
       g.font = '500 18px "IBM Plex Mono"';
-      g.fillText("footpoloy-tour-41.json", ox + 20, oy + 170);
+      g.fillText("mercato-tour-41.json", ox + 20, oy + 170);
       g.fillStyle = FP.doux;
       g.font = font(400, 16);
       g.fillText("export et import d'une partie", ox + 20, oy + 200);

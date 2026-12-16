@@ -118,7 +118,7 @@ export const PROJECTS: Project[] = [
     name: "Mercato",
     text: "Mercato est un jeu de plateau de football pour 2 à 6 joueurs sur un même écran. On achète des clubs, on y construit des centres d'entraînement puis un stade, et on encaisse les loyers. On peut aussi vendre des parts de ses clubs et prêter de l'argent aux autres joueurs.",
     slip: "Jeu de plateau de football, 2 à 6 joueurs : clubs, stades, parts et prêts entre joueurs.",
-    repo: `${GITHUB}/footpoloy`,
+    repo: `${GITHUB}/mercato`,
     stack: ["TypeScript", "React", "Vite", "Tailwind CSS"],
     color: "#0b3d2e",
     icon: false,

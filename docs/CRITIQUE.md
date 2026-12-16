@@ -99,8 +99,8 @@ comme Crible), et y ajouter la mesure des images pendant une visite.
 - **`regles.md` et le cockpit se contredisent.** La règle n° 6 dit que les boutons inactifs parlent des
   compétences ; le commit `b5c6d89` (2026-11-21) les a retirées du cockpit. Il restait d'ailleurs les
   lignes de compétences du ruban (`SKILL_LINES`), inutilisées depuis : retirées dans `bb8a979`.
-- **Le nom du dépôt de Mercato** reste `footpoloy` dans le lien affiché (« Code :
-  github.com/Engoat/footpoloy ») et dans la visite (`footpoloy-tour-41.json`).
+- ~~**Le nom du dépôt de Mercato**~~ : corrigé le 2026-12-16, le dépôt GitHub s'appelle `mercato` et le
+  portfolio y renvoie (lien et nom du fichier exporté dans la visite).
 
 **Corrigé le 2026-12-16 :** plus aucune mention de tests dans le portfolio (fiche de Mercato réécrite,
 étape « Tests » retirée de sa visite, Vitest retiré de sa liste de technologies). Le test
@@ -185,7 +185,7 @@ comme Crible), et y ajouter la mesure des images pendant une visite.
   d'aide, alors que les planètes sont cachées derrière la planche. Vu sur la capture du parcours ;
   le code du tableau de vol (`flight/pilot.ts`) n'a pas été modifié par la refonte, le défaut lui est
   donc antérieur.
-- **Le lien du code de Mercato** s'imprime aussi sur le ruban : « github.com/Engoat/footpoloy ».
+- ~~**Le lien du code de Mercato** sur le ruban~~ : corrigé avec le renommage du dépôt.
 
 - **Le poids sur mobile** : 9,4 Mo sur une connexion mobile avant de voir le cockpit. Le lien « Voir le
   portfolio classique » est présent dès l'écran de chargement, ce qui limite le problème.
