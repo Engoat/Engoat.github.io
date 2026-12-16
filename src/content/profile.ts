@@ -3,12 +3,12 @@
    Rien n'est dupliqué. */
 
 export const GITHUB = "https://github.com/Engoat";
-export const LINKEDIN = "https://www.linkedin.com/in/enzo-lowe-3418a93a5";
+export const LINKEDIN = "https://www.linkedin.com/in/enzo-lowe";
 export const EMAIL = "enzoprog25@gmail.com";
 
 export const PERSON = {
-  name: "Enzo Dylan",
-  lead: "Élève ingénieur en informatique, 5e année.",
+  name: "Enzo Dylan Lowe",
+  lead: "Élève ingénieur en management des systèmes d'information, 5e année.",
   place: "Cameroun",
   profile: "Je construis des outils qui montrent un calcul pendant qu'il se fait.",
 };
