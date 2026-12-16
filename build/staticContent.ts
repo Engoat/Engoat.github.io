@@ -29,7 +29,7 @@ export function personJsonLd(siteUrl: string) {
     "@type": "Person",
     name: PERSON.name,
     url: siteUrl,
-    jobTitle: "Élève ingénieur en informatique",
+    jobTitle: "Élève ingénieur en management des systèmes d'information",
     email: `mailto:${EMAIL}`,
     sameAs: [GITHUB, LINKEDIN],
   };
