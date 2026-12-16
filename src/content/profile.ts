@@ -13,7 +13,7 @@ export const PERSON = {
   profile: "Je construis des outils qui montrent un calcul pendant qu'il se fait.",
 };
 
-export type SkillKey = "claude" | "python" | "sql" | "ml" | "web" | "java";
+type SkillKey = "claude" | "python" | "sql" | "ml" | "web" | "java";
 export interface Skill {
   key: SkillKey;
   title: string;
@@ -51,15 +51,6 @@ export const SKILLS: Skill[] = [
     title: "Java",
     text: "Back-end en Java 21 avec Spring Boot 3 : API REST, extraction de texte depuis des fichiers Word et PDF.",
   },
-];
-
-/* lignes courtes pour le ruban du dossier */
-export const SKILL_LINES = [
-  "TypeScript · React · Vite",
-  "Python · FastAPI · pandas",
-  "Java · Spring Boot",
-  "SQL · PostgreSQL",
-  "Git",
 ];
 
 export type ProjectKey = "nexus" | "crible" | "enzball" | "mercato";

@@ -23,14 +23,14 @@ export interface SwitchButton {
   hinge?: THREE.Group;
 }
 /** une pièce qu'on touche du doigt sans rien actionner (une miniature de la maquette) */
-export interface PadButton {
+interface PadButton {
   key: string;
   kind: "pad";
   cap: THREE.Mesh;
 }
 export type Button = PushButton | SwitchButton | PadButton;
 
-export interface Needle {
+interface Needle {
   nd: THREE.Mesh;
   base: number;
   phase: number;
@@ -84,7 +84,7 @@ export interface Planet {
   radius: number;
 }
 
-export interface CameraTarget {
+interface CameraTarget {
   pos: THREE.Vector3;
   look: THREE.Vector3;
   lean: number;

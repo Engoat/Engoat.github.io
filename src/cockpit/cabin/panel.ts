@@ -4,7 +4,7 @@ import type { Ctx, PushButton, SwitchButton } from "../context";
 import { mat } from "../lib/textures";
 import { shadowy, twoGroups } from "../lib/geometry";
 
-export const PANEL_TILT = -0.62;
+const PANEL_TILT = -0.62;
 
 const stripes = (c: CanvasRenderingContext2D, W: number, H: number) => {
   c.fillStyle = "#d8ad18";

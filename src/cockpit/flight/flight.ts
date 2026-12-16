@@ -33,8 +33,8 @@ const ACCEL = 38,
 const YAW = 0.75,
   PITCH = 0.55;
 /** en rayons de la planète : invitation à se mettre en orbite, orbite automatique, contact */
-export const NEAR = 6,
-  AUTO = 2.7,
+export const NEAR = 6;
+const AUTO = 2.7,
   CONTACT = 1.3;
 const SUN_GUARD = 36 * 2.6;
 const UNDOCK = 2.8;

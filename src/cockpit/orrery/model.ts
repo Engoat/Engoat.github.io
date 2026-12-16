@@ -16,7 +16,7 @@ import { required } from "../../shared/lib/required";
    pas cuites dans Blender avec le reste de la planche. */
 
 /** la baie, dans le repère de la planche */
-export const BAY = { x: 0, y: 0.045, z: 0.03, r: 0.098 };
+const BAY = { x: 0, y: 0.045, z: 0.03, r: 0.098 };
 /** hauteur du plan des planètes au-dessus de la planche, et profondeur d'où elles montent */
 const HAUT = 0.15,
   PROFOND = 0.26;
@@ -25,7 +25,7 @@ const HAUT = 0.15,
     qu'elle avait avec trois planètes). */
 const ECHELLE = Math.min(0.00085, 0.19 / (130 + 57.5 * Math.max(0, PROJECTS.length - 1)));
 
-export interface Mini {
+interface Mini {
   key: ProjectKey;
   group: THREE.Group;
   hit: THREE.Mesh;
@@ -207,4 +207,3 @@ export function buildOrrery(ctx: Ctx) {
 
   return { root, minis, apply, setPickable, hover, hits: minis.map((m) => m.hit) };
 }
-export type Orrery = ReturnType<typeof buildOrrery>;

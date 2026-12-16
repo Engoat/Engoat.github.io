@@ -42,7 +42,6 @@ const SLIPS: Record<string, string[]> = {
     "> de l'écran.",
   ],
 };
-export const SLIP_KEYS = Object.keys(SLIPS);
 
 const SLIP = { w: 0.16, R: 1.4, tilt: 0.36, pxPerM: 4000 };
 

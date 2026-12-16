@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { Ctx } from "../context";
 import { required } from "../../shared/lib/required";
 
-export function wrapLines(g: CanvasRenderingContext2D, text: string, maxW: number) {
+function wrapLines(g: CanvasRenderingContext2D, text: string, maxW: number) {
   const out: string[] = [];
   for (const para of text.split("\n")) {
     let line = "";

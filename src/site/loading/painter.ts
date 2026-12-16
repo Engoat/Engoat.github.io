@@ -8,7 +8,7 @@
 
 import { BACK, FRONT, polyline, type Ctx2D } from "../../shared/brand/logo";
 
-export interface Box {
+interface Box {
   x: number;
   y: number;
   size: number;
