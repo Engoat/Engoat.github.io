@@ -62,7 +62,7 @@ export const SKILL_LINES = [
   "Git",
 ];
 
-export type ProjectKey = "nexus" | "crible" | "enzball" | "footpoloy";
+export type ProjectKey = "nexus" | "crible" | "enzball" | "mercato";
 export interface Project {
   key: ProjectKey;
   name: string;
@@ -123,7 +123,7 @@ export const PROJECTS: Project[] = [
     },
   },
   {
-    key: "footpoloy",
+    key: "mercato",
     name: "Mercato",
     text: "Jeu de plateau de football pour 2 à 6 joueurs sur le même écran. On achète des clubs, on y construit des centres d'entraînement puis un stade, on vend jusqu'à 49 % d'un club en parts, on prête de l'argent aux autres joueurs. Le moteur des règles est séparé de l'interface et vérifié par 92 tests, dont 200 parties jouées par des robots.",
     slip: "Jeu de plateau de football, 2 à 6 joueurs : clubs, stades, parts et prêts entre joueurs.",
@@ -132,7 +132,7 @@ export const PROJECTS: Project[] = [
     color: "#0b3d2e",
     icon: false,
     shot: {
-      src: "footpoloy",
+      src: "mercato",
       alt: "Mercato : partie à trois joueurs, le plateau en album de vignettes, les clubs achetés collés à leur place, les paquets de cartes et les dés au centre.",
     },
   },
