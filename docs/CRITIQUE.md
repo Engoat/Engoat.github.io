@@ -15,7 +15,7 @@ que deux endroits.
 Le cockpit a été parcouru pour la première fois dans un vrai navigateur après la refonte (domaine 1) :
 tout fonctionne, sans aucune erreur. Restent trois problèmes avant tout le reste :
 
-1. **Le texte de Mercato enfreint ta règle « ne plus parler des tests »**, avec un chiffre faux.
+1. ~~**Le texte de Mercato enfreint ta règle « ne plus parler des tests »**~~ : corrigé (domaine 2).
 2. **La 3D pèse 9,4 Mo**, dont un modèle de 6,1 Mo qui n'est pas compressé.
 3. **Le cockpit tourne à 40 images par seconde** sur ta puce Intel UHD 620, pas 60.
 
@@ -102,8 +102,9 @@ comme Crible), et y ajouter la mesure des images pendant une visite.
 - **Le nom du dépôt de Mercato** reste `footpoloy` dans le lien affiché (« Code :
   github.com/Engoat/footpoloy ») et dans la visite (`footpoloy-tour-41.json`).
 
-**À faire :** réécrire les deux textes de Mercato sans les tests ; ajouter un test de contenu qui
-refuse le mot « test » dans les textes affichés, pour que la règle tienne d'elle-même.
+**Corrigé le 2026-12-16 :** plus aucune mention de tests dans le portfolio (fiche de Mercato réécrite,
+étape « Tests » retirée de sa visite, Vitest retiré de sa liste de technologies). Le test
+`tests/content/noTestsMention.test.ts` refuse désormais toute mention de tests dans les textes affichés.
 
 ### 3. Architecture du moteur — moyen
 
@@ -223,7 +224,7 @@ signalé par knip a été retiré (`SKILL_LINES`, `SLIP_KEYS`, un type inutilis�
 
 ## Décisions qui te reviennent
 
-1. **Textes de Mercato** (domaine 2) : je propose une réécriture sans les tests.
+1. ~~**Textes de Mercato**~~ : fait.
 2. **Compétences dans le cockpit** : mettre à jour `regles.md` (règle n° 6) ou les remettre.
 3. **Tableau de vol sur le dossier** (domaine 8) : masquer les étiquettes des planètes quand elles
    sont cachées par la planche.

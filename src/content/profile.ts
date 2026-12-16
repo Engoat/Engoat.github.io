@@ -116,10 +116,10 @@ export const PROJECTS: Project[] = [
   {
     key: "mercato",
     name: "Mercato",
-    text: "Jeu de plateau de football pour 2 à 6 joueurs sur le même écran. On achète des clubs, on y construit des centres d'entraînement puis un stade, on vend jusqu'à 49 % d'un club en parts, on prête de l'argent aux autres joueurs. Le moteur des règles est séparé de l'interface et vérifié par 92 tests, dont 200 parties jouées par des robots.",
+    text: "Jeu de plateau de football pour 2 à 6 joueurs sur le même écran. On achète des clubs, on y construit des centres d'entraînement puis un stade, on vend jusqu'à 49 % d'un club en parts, on prête de l'argent aux autres joueurs. Le moteur des règles est séparé de l'interface : avec les mêmes dés, une partie se rejoue à l'identique.",
     slip: "Jeu de plateau de football, 2 à 6 joueurs : clubs, stades, parts et prêts entre joueurs.",
     repo: `${GITHUB}/footpoloy`,
-    stack: ["TypeScript", "React", "Vite", "Tailwind CSS", "Vitest"],
+    stack: ["TypeScript", "React", "Vite", "Tailwind CSS"],
     color: "#0b3d2e",
     icon: false,
     shot: {

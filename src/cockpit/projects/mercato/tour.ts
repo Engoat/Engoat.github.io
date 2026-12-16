@@ -70,15 +70,11 @@ const RENTS: [string, number][] = [
 const BRIEF = [
   {
     nom: "Cartes",
-    text: "32 cartes Mercato et FIFA : primes, amendes, déplacements, mises aux normes des stades, Relégation. Chacune est vérifiée par un test.",
+    text: "32 cartes Mercato et FIFA : primes, amendes, déplacements, mises aux normes des stades, Relégation.",
   },
   {
     nom: "Moteur",
     text: "Les règles vivent dans un moteur à part, sans interface. Avec les mêmes dés, une partie se rejoue à l'identique.",
-  },
-  {
-    nom: "Tests",
-    text: "92 tests, dont 200 parties jouées par des robots. Après chaque action, on vérifie qu'aucun argent n'apparaît ni ne disparaît en dehors de la banque.",
   },
   {
     nom: "Sauvegarde",
@@ -339,24 +335,6 @@ export function createMercatoTour(ctx: Ctx, hud: Hud): TourScript {
       g.fillText("Moteur : TypeScript, sans interface", ox + 20, oy + 260);
       g.fillStyle = FP.doux;
       g.fillText("Interface : React, à part", ox + 20, oy + 292);
-    } else if (c.brief === 2) {
-      g.fillStyle = FP.or;
-      g.font = titre(72);
-      g.fillText("92", ox + 20, oy + 70);
-      g.fillStyle = FP.craie;
-      g.font = font(600, 20);
-      g.fillText("tests, tous verts", ox + 110, oy + 74);
-      g.fillStyle = FP.or;
-      g.font = titre(72);
-      g.fillText("200", ox + 20, oy + 170);
-      g.fillStyle = FP.craie;
-      g.font = font(600, 20);
-      g.fillText("parties de robots", ox + 162, oy + 174);
-      g.fillStyle = FP.doux;
-      g.font = font(400, 17);
-      g.fillText("aucun argent créé hors de la banque", ox + 20, oy + 250);
-      g.fillText("stock de constructions respecté", ox + 20, oy + 280);
-      g.fillText("parts jamais au-delà de 49 %", ox + 20, oy + 310);
     } else {
       g.fillStyle = FP.craie;
       g.beginPath();
