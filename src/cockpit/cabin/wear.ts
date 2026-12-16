@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { Ctx } from "../context";
 import { isMesh } from "../lib/three";
 
-/* Matières usées, calculées dans Blender (scratch/bake_wear.py) :
+/* Matières usées, calculées dans Blender (tools/bake_wear.py) :
    - les pièces fixes peintes ou métalliques partent dans Blender, qui biseaute leurs
      arêtes, déplie leur surface et « cuit » trois images : la couleur (peinture usée
      sur les arêtes vives, saleté dans les creux), la rugosité, et l'ombre ambiante ;
